@@ -461,7 +461,7 @@ fn exported_call(case: &serde_json::Value) -> HashArg {
 fn replays_the_number_formatter_export() {
     let export: serde_json::Value = serde_json::from_str(EXPORT).expect("the export is JSON");
     let cases = export["cases"].as_array().expect("cases");
-    assert_eq!(cases.len(), 39);
+    assert_eq!(cases.len(), 42);
     let refusals = cases.iter().filter(|case| !case["error"].is_null()).count();
     assert_eq!(refusals, 4);
     for case in cases {
