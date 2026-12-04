@@ -325,15 +325,13 @@ fn unary_text(m: &Model, f: &str, ctx: &WriterContext) -> Result<String, String>
                 name
             })
         }
-        "latex" => Ok(format!(
-            "{}{}{{{body}}}",
-            if ["Lcm", "Glb"].contains(&m.kind()) {
-                ""
-            } else {
-                "\\"
-            },
-            name
-        )),
+        "latex" => Ok(if ["Lcm", "Glb"].contains(&m.kind()) {
+            // plurimath 0.12: lcm and glb are not LaTeX names, so they ride
+            // \operatorname instead of a bare word.
+            format!("\\operatorname{{{name}}}{{{body}}}")
+        } else {
+            format!("\\{name}{{{body}}}")
+        }),
         "html" => Ok(format!(
             "<i>{name}</i>{}",
             if present(v) {
