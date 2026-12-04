@@ -1,7 +1,7 @@
 //! `Formatter::Numbers::Integer`, `Fraction` and `Significant`.
 
 use super::digits::{chars_of, decimal_to_base, fraction_change_base, DigitSequence};
-use super::options::{FormatOptions, HexCapital};
+use super::options::{FormatOptions, Hanging, HexCapital};
 use super::source::Parts;
 use super::{FormatterError, MAX_EXPANSION};
 
@@ -35,6 +35,13 @@ pub(crate) struct IntegerFormat {
     base: u32,
     hex: HexCapital,
     groups: i64,
+    /// CLDR `secondaryGroupingSize`: the width of every group above the
+    /// primary one (the Indian 3-2-2 pattern); 0 = none.
+    secondary_groups: i64,
+    /// CLDR `minimumGroupingDigits` (UTS #35): below `minimum + groups`
+    /// digits the number is not grouped at all.
+    minimum_grouping_digits: i64,
+    hanging: Hanging,
     separator: String,
     padding: String,
     padding_digits: i64,
@@ -46,6 +53,9 @@ impl IntegerFormat {
         Ok(IntegerFormat {
             base,
             groups: options.group_digits()?,
+            secondary_groups: options.secondary_group_digits()?,
+            minimum_grouping_digits: options.minimum_grouping_digits()?,
+            hanging: options.hanging()?,
             separator: options.group()?,
             padding: options.padding()?,
             padding_digits: options.padding_digits()?,
@@ -76,13 +86,26 @@ impl IntegerFormat {
         if self.groups <= 0 {
             return Ok(chars.into_iter().collect());
         }
-        let size = self.groups.min(chars.len().max(1) as i64) as usize;
+        if (chars.len() as i64) < self.minimum_grouping_digits + self.groups {
+            return Ok(chars.into_iter().collect());
+        }
+        let mut size = self.groups.max(1) as usize;
         let mut tokens: Vec<String> = Vec::new();
         let mut end = chars.len();
         while end > 0 {
             let start = end.saturating_sub(size);
             tokens.push(chars[start..end].iter().collect());
             end = start;
+            if self.secondary_groups > 0 {
+                size = self.secondary_groups as usize;
+            }
+        }
+        if self.hanging == Hanging::Fold && tokens.len() == 2 {
+            let leading = tokens[1].chars().count();
+            if leading == 1 {
+                let leading = tokens.pop().unwrap_or_default();
+                tokens[0] = format!("{leading}{}", tokens[0]);
+            }
         }
         tokens.reverse();
         Ok(tokens.join(&self.separator))

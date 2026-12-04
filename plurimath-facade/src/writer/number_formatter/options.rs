@@ -1,5 +1,6 @@
 //! `FormatOptions`, `SymbolResolver`, `PrecisionResolver` and locale lookup.
 
+use super::formatter_locales::LOCALE_NUMBER_CONFIGS;
 use super::locales::LOCALES;
 use super::source::Source;
 use super::value::{kernel_integer_base10, RubyValue, SymbolMap};
@@ -16,7 +17,44 @@ pub(crate) fn supported_locale(locale: &RubyValue) -> &'static str {
     "en"
 }
 
+/// `SymbolResolver#rhoella_locale_symbols` / `#locale_symbols`: the locale's
+/// resolved CLDR number config (`formatter_locales.rs`, from the Ruby
+/// engine's export — rhoella's `number_format`, or the hand table where
+/// rhoella has none), projected onto the symbol keys. An unknown locale
+/// falls back to the hand table's markers; `NumberFormatter#supported_locale`
+/// has already mapped it to `en`.
 fn locale_symbols(locale: &str) -> SymbolMap {
+    let Some(config) = LOCALE_NUMBER_CONFIGS
+        .iter()
+        .find(|config| config.locale == locale)
+    else {
+        return hand_table_symbols(locale);
+    };
+    let mut pairs: Vec<(&str, RubyValue)> = vec![
+        ("decimal", RubyValue::str(config.decimal)),
+        ("group", RubyValue::str(config.group)),
+        ("group_digits", RubyValue::Int(config.group_digits)),
+    ];
+    if let Some(secondary) = config.secondary_group_digits {
+        pairs.push(("secondary_group_digits", RubyValue::Int(secondary)));
+    }
+    if let Some(minimum) = config.minimum_grouping_digits {
+        pairs.push(("minimum_grouping_digits", RubyValue::Int(minimum)));
+    }
+    for (key, value) in [
+        ("plusSign", config.plus_sign),
+        ("minusSign", config.minus_sign),
+        ("percentSign", config.percent_sign),
+    ] {
+        if let Some(value) = value {
+            pairs.push((key, RubyValue::str(value)));
+        }
+    }
+    SymbolMap::from_pairs(&pairs)
+}
+
+/// The hand table's decimal/group markers (the no-rhoella fallback law).
+fn hand_table_symbols(locale: &str) -> SymbolMap {
     let (_, decimal, group) = LOCALES
         .iter()
         .find(|(k, _, _)| *k == locale)
@@ -70,9 +108,14 @@ fn localize_number_symbols(template: &str) -> SymbolMap {
                     None => String::new(),
                 }
             };
+            // The template states the grouping completely: one size, from
+            // four digits on — it overrides the locale's secondary size and
+            // minimumGroupingDigits.
             return SymbolMap::from_pairs(&[
                 ("decimal", RubyValue::Str(decimal.to_string())),
                 ("group_digits", RubyValue::Int(gd as i64)),
+                ("secondary_group_digits", RubyValue::Int(0)),
+                ("minimum_grouping_digits", RubyValue::Int(1)),
                 ("fraction_group_digits", RubyValue::Int(fd as i64)),
                 ("group", RubyValue::Str(nbsp(group))),
                 ("fraction_group", RubyValue::Str(nbsp(fg))),
@@ -83,9 +126,14 @@ fn localize_number_symbols(template: &str) -> SymbolMap {
 }
 
 /// `SymbolResolver#resolve` merged with the per-call `format`
-/// (`NumberFormatter#symbols_for`). Inputs are already validated.
+/// (`NumberFormatter#symbols_for`): the locale's config ⊕ the profile's
+/// defaults (above the locale, below any authority) ⊕ the authority's
+/// options for the locale and its named format ⊕ the caller's symbols ⊕ the
+/// `localize_number` template, then the inline `format` over everything.
 pub(crate) fn resolve_symbols(
     locale: &str,
+    defaults: &SymbolMap,
+    authority: &SymbolMap,
     localizer_symbols: &SymbolMap,
     localize_number: Option<&str>,
     format: &SymbolMap,
@@ -94,9 +142,20 @@ pub(crate) fn resolve_symbols(
         .map(localize_number_symbols)
         .unwrap_or_default();
     locale_symbols(locale)
+        .merged(defaults)
+        .merged(authority)
         .merged(localizer_symbols)
         .merged(&template)
         .merged(format)
+}
+
+/// `FormatOptions#hanging` (`Integer::HANGING_MODES`): `isolate` keeps a lone
+/// leading digit on its own (`1 234`); `fold` merges it into the next group
+/// (`1234`, BIPM SI Brochure §5.4.4).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Hanging {
+    Isolate,
+    Fold,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -259,6 +318,35 @@ impl FormatOptions {
     }
     pub(crate) fn group_digits(&self) -> Result<i64, FormatterError> {
         Ok(self.integer_option("group_digits")?.unwrap_or(3))
+    }
+    /// `FormatOptions#hanging`: `isolate` when unstated; a value outside
+    /// `Integer::HANGING_MODES` is the gem's refusal, which reports the value
+    /// as the symbol `symbol_option` read it as.
+    pub(crate) fn hanging(&self) -> Result<Hanging, FormatterError> {
+        let value = self.symbols.get("hanging");
+        if value.is_nil() {
+            return Ok(Hanging::Isolate);
+        }
+        match value.string_or_symbol() {
+            Some("isolate") => Ok(Hanging::Isolate),
+            Some("fold") => Ok(Hanging::Fold),
+            Some(name) => Err(invalid(
+                "hanging",
+                &RubyValue::sym(name),
+                Some("one of isolate, fold"),
+            )),
+            None => Err(invalid("hanging", &value, None)),
+        }
+    }
+    /// CLDR `secondaryGroupingSize`: the size of every group above the
+    /// primary one (the Indian 3-2-2 pattern); 0 = none.
+    pub(crate) fn secondary_group_digits(&self) -> Result<i64, FormatterError> {
+        Ok(self.integer_option("secondary_group_digits")?.unwrap_or(0))
+    }
+    /// CLDR `minimumGroupingDigits`: a number with fewer than this many
+    /// digits plus the primary size is not grouped at all (UTS #35).
+    pub(crate) fn minimum_grouping_digits(&self) -> Result<i64, FormatterError> {
+        Ok(self.integer_option("minimum_grouping_digits")?.unwrap_or(1))
     }
     pub(crate) fn hex_capital(&self) -> Result<HexCapital, FormatterError> {
         let value = self.symbols.get("hex_capital");

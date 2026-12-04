@@ -40,6 +40,8 @@ fn symbol_key(key: &str) -> &str {
         "basePostfix" => "base_postfix",
         "hexCapital" => "hex_capital",
         "groupDigits" => "group_digits",
+        "secondaryGroupDigits" => "secondary_group_digits",
+        "minimumGroupingDigits" => "minimum_grouping_digits",
         "fractionGroup" => "fraction_group",
         "fractionGroupDigits" => "fraction_group_digits",
         "digitCount" => "digit_count",
@@ -90,6 +92,8 @@ pub(super) fn decode(
             "precision",
             "localizeNumber",
             "localizerSymbols",
+            "authority",
+            "format",
         ],
         _ => return Err(invalid("formatterOptions.profile must be standard or base")),
     };
@@ -117,6 +121,8 @@ pub(super) fn decode(
             precision,
             localize_number: scalar(obj.get("localizeNumber").unwrap_or(&Value::Null))?,
             localizer_symbols: hash(obj.get("localizerSymbols"))?,
+            authority: scalar(obj.get("authority").unwrap_or(&Value::Null))?,
+            format: scalar(obj.get("format").unwrap_or(&Value::Null))?,
         }
     };
     let formatter = nf::NumberFormatter::new(&profile).map_err(|error| {
@@ -133,8 +139,7 @@ pub(super) fn decode(
 }
 fn failure(error: FormatterError) -> String {
     let message=match &error {
-        FormatterError::Configuration { kind:nf::ConfigErrorKind::InvalidFormatterOption, option, value, supported }=>format!("invalid value {} for formatter option :{} (expected {})",value.as_deref().unwrap_or("nil"),option.as_deref().unwrap_or(""),supported.as_deref().unwrap_or("")),
-        FormatterError::Configuration { kind:nf::ConfigErrorKind::ConflictingFormatterOptions, supported,.. }=>format!("formatter options cannot be used together: {}",supported.as_deref().unwrap_or("")),
+        FormatterError::Configuration {..}=>error.configuration_message().unwrap_or_default(),
         FormatterError::InvalidNumber {value}=>format!("[plurimath] Invalid number {} for number formatting. Expected a numeric string such as \"1234\", \"-12.34\", or \"1.2e5\".",RubyValue::Str(value.clone()).inspect()),
         FormatterError::UnsupportedBase {base}=>format!("[plurimath] Unsupported base `{base}` for number formatting. [plurimath] The formatter `:base` option must be one of: 2, 8, 10, 16."),
         FormatterError::RubyArgumentError {message}|FormatterError::RubyTypeError {message}|FormatterError::RubyNoMethodError {message}=>message.clone(),

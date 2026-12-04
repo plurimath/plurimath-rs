@@ -13,8 +13,14 @@
 //! [`FormatterProfile`] / [`HashArg`] / [`RubyValue`].
 #![allow(dead_code)]
 
+#[path = "number_formatter/authorities.rs"]
+mod authorities;
+#[path = "number_formatter/authority.rs"]
+mod authority;
 #[path = "number_formatter/digits.rs"]
 mod digits;
+#[path = "number_formatter/formatter_locales.rs"]
+mod formatter_locales;
 use crate::locale_data as locales;
 #[path = "number_formatter/options.rs"]
 mod options;
@@ -39,6 +45,7 @@ pub(crate) use value::{HashArg, RubyValue, SymbolMap};
 #[allow(unused_imports)]
 pub(crate) use writers::{render_for_writer, FmtXml, TargetWriter, WriterOutput};
 
+use authority::authority_options;
 use options::{resolve_symbols, supported_locale, FormatOptions};
 use source::Source;
 
@@ -53,6 +60,10 @@ pub(crate) enum ConfigErrorKind {
     InvalidFormatterOption,
     /// `ConfigurationError.new(:conflicting_formatter_options, supported:)`
     ConflictingFormatterOptions,
+    /// `ConfigurationError.new(:unknown_number_authority, value:, supported:)`
+    UnknownNumberAuthority,
+    /// `ConfigurationError.new(:unknown_number_format, value:, option:, supported:)`
+    UnknownNumberFormat,
 }
 
 /// Ruby error classes raised by the formatter path, kept explicit.
@@ -82,6 +93,50 @@ pub(crate) enum FormatterError {
 }
 
 impl FormatterError {
+    /// The Ruby `ConfigurationError#message` for the formatter-option family,
+    /// byte for byte.
+    pub(crate) fn configuration_message(&self) -> Option<String> {
+        let FormatterError::Configuration {
+            kind,
+            option,
+            value,
+            supported,
+        } = self
+        else {
+            return None;
+        };
+        Some(match kind {
+            ConfigErrorKind::InvalidFormatterOption => {
+                let mut message = format!(
+                    "invalid value {} for formatter option :{}",
+                    value.as_deref().unwrap_or("nil"),
+                    option.as_deref().unwrap_or("")
+                );
+                if let Some(supported) = supported {
+                    message.push_str(&format!(" (expected {supported})"));
+                }
+                message
+            }
+            ConfigErrorKind::ConflictingFormatterOptions => {
+                "formatter options cannot be used together: choose either :padding_digits or :padding_group_digits".to_string()
+            }
+            ConfigErrorKind::UnknownNumberAuthority => format!(
+                "unknown number authority {}; known authorities: {}",
+                value.as_deref().unwrap_or("nil"),
+                supported.as_deref().unwrap_or("[]")
+            ),
+            ConfigErrorKind::UnknownNumberFormat => format!(
+                "unknown number format {} for authority {}; known formats: {}",
+                value.as_deref().unwrap_or("nil"),
+                option
+                    .as_deref()
+                    .map(|option| format!("\"{option}\""))
+                    .unwrap_or_else(|| "nil".into()),
+                supported.as_deref().unwrap_or("[]")
+            ),
+        })
+    }
+
     /// Ruby class name of the source error.
     pub(crate) fn ruby_class(&self) -> &'static str {
         match self {
@@ -108,24 +163,32 @@ pub(crate) enum FormatterProfile {
         options: HashArg,
         precision: RubyValue,
     },
-    /// `Plurimath::NumberFormatter.new(locale, localize_number:, localizer_symbols:, precision:)`
-    /// (defaults `"en"`, `nil`, `{}`, `nil`).
+    /// `Plurimath::NumberFormatter.new(locale, localize_number:, symbols:,
+    /// precision:, authority:, format:)` (defaults `"en"`, `nil`, `{}`, `nil`,
+    /// `nil`, `nil`; the wire keeps the facade's `localizerSymbols` name).
     Base {
         locale: RubyValue,
         localize_number: RubyValue,
         localizer_symbols: HashArg,
         precision: RubyValue,
+        authority: RubyValue,
+        format: RubyValue,
     },
 }
 
 /// `Formatter::Standard::DEFAULT_OPTIONS` keys applied by
-/// `apply_default_symbols` (precision/digit_count are NOT applied).
-fn standard_defaults() -> [(&'static str, RubyValue); 12] {
+/// `apply_default_symbols` (precision/digit_count are NOT applied) — the
+/// profile's `defaults:` layer, above the locale's config and below any
+/// authority.
+fn standard_defaults() -> [(&'static str, RubyValue); 15] {
     [
         ("fraction_group_digits", RubyValue::Int(3)),
         ("fraction_group", RubyValue::str("'")),
         ("exponent_sign", RubyValue::Nil),
         ("group_digits", RubyValue::Int(3)),
+        ("secondary_group_digits", RubyValue::Int(0)),
+        ("minimum_grouping_digits", RubyValue::Int(1)),
+        ("hanging", RubyValue::sym("isolate")),
         ("padding", RubyValue::str("0")),
         ("number_sign", RubyValue::Nil),
         ("significant", RubyValue::Int(0)),
@@ -142,12 +205,70 @@ fn standard_defaults() -> [(&'static str, RubyValue); 12] {
 pub(crate) struct NumberFormatter {
     locale: &'static str,
     localize_number: RubyValue,
+    /// The caller's symbols (`Standard`'s `options` minus the reserved keys).
     localizer_symbols: HashArg,
+    /// The profile's own values (`Standard`'s DEFAULT_OPTIONS); nothing for
+    /// the base profile.
+    defaults: SymbolMap,
     precision: RubyValue,
+    /// `authority:` — the selected number authority, `to_s`-ed, or none.
+    authority: Option<String>,
+    /// The formatter's own named format (`format:`), resolved by name on
+    /// every call; the constructor refuses a name without an authority.
+    format: Option<String>,
+}
+
+/// `NumberFormatter#named_format`: a String or Symbol naming one of the
+/// authority's formats, resolved under every call's inline options. A named
+/// format without an authority names nothing.
+fn named_format(
+    format: &RubyValue,
+    authority: Option<&str>,
+) -> Result<Option<String>, FormatterError> {
+    if format.is_nil() {
+        return Ok(None);
+    }
+    match (format.string_or_symbol(), authority) {
+        (Some(name), Some(_)) => Ok(Some(name.to_string())),
+        _ => Err(FormatterError::Configuration {
+            kind: ConfigErrorKind::InvalidFormatterOption,
+            option: Some("format".into()),
+            value: Some(format.inspect()),
+            supported: Some(
+                "a String naming a format of the authority, with authority: set".into(),
+            ),
+        }),
+    }
+}
+
+/// `NumberFormatter#validated_format`: the per-call `format:` is nil or a
+/// Hash of formatter options.
+fn validated_format(format: &HashArg) -> Result<SymbolMap, FormatterError> {
+    match format {
+        HashArg::Nil => Ok(SymbolMap::new()),
+        HashArg::Hash(hash) => Ok(hash.clone()),
+        HashArg::NotHash(value) => Err(FormatterError::Configuration {
+            kind: ConfigErrorKind::InvalidFormatterOption,
+            option: Some("format".into()),
+            value: Some(value.inspect()),
+            supported: Some("a Hash of formatter options".into()),
+        }),
+    }
+}
+
+/// `authority.to_s` (Ruby's `Authorities.fetch` stringifies any id); nil is
+/// no authority.
+fn authority_id(value: &RubyValue) -> Option<String> {
+    if value.is_nil() {
+        None
+    } else {
+        Some(value.to_s())
+    }
 }
 
 impl NumberFormatter {
-    /// Construct as Ruby would (only `Standard` can raise at construction).
+    /// Construct as Ruby would (`Standard` and the base constructor both
+    /// validate `format:` and `options:` at construction).
     pub(crate) fn new(profile: &FormatterProfile) -> Result<Self, FormatterError> {
         match profile {
             FormatterProfile::Base {
@@ -155,19 +276,27 @@ impl NumberFormatter {
                 localize_number,
                 localizer_symbols,
                 precision,
-            } => Ok(NumberFormatter {
-                locale: supported_locale(locale),
-                localize_number: localize_number.clone(),
-                localizer_symbols: localizer_symbols.clone(),
-                precision: precision.clone(),
-            }),
+                authority,
+                format,
+            } => {
+                let authority = authority_id(authority);
+                Ok(NumberFormatter {
+                    locale: supported_locale(locale),
+                    localize_number: localize_number.clone(),
+                    localizer_symbols: localizer_symbols.clone(),
+                    defaults: SymbolMap::new(),
+                    precision: precision.clone(),
+                    format: named_format(format, authority.as_deref())?,
+                    authority,
+                })
+            }
             FormatterProfile::Standard {
                 locale,
                 string_format,
                 options,
                 precision,
             } => {
-                let mut symbols = match options {
+                let symbols = match options {
                     HashArg::Nil => SymbolMap::new(),
                     HashArg::Hash(h) => h.clone(),
                     HashArg::NotHash(v) => {
@@ -179,42 +308,39 @@ impl NumberFormatter {
                         })
                     }
                 };
-                for (k, v) in standard_defaults() {
-                    if !symbols.has(k) {
-                        symbols.set(k, v);
+                // `options.except(:authority, :format)` — the two reserved keys
+                // are the profile's, not symbols.
+                let authority = authority_id(&symbols.get("authority"));
+                let format = symbols.get("format");
+                let mut reserved_free = SymbolMap::new();
+                for (key, value) in symbols.0 {
+                    if key != "authority" && key != "format" {
+                        reserved_free.set(&key, value);
                     }
                 }
                 Ok(NumberFormatter {
                     locale: supported_locale(locale),
                     localize_number: string_format.clone(),
-                    localizer_symbols: HashArg::Hash(symbols),
+                    localizer_symbols: HashArg::Hash(reserved_free),
+                    defaults: SymbolMap::from_pairs(&standard_defaults()),
                     precision: precision.clone(),
+                    format: named_format(&format, authority.as_deref())?,
+                    authority,
                 })
             }
         }
     }
 
     /// `NumberFormatter#formatted_number(number_string, format:)` with the
-    /// instance locale and precision.
+    /// instance locale, precision and authority.
     pub(crate) fn formatted_number(
         &self,
         number: &str,
         format: &HashArg,
     ) -> Result<Formatted, FormatterError> {
-        let format = match format {
-            HashArg::Nil => SymbolMap::new(),
-            HashArg::Hash(h) => h.clone(),
-            HashArg::NotHash(v) => {
-                return Err(FormatterError::Configuration {
-                    kind: ConfigErrorKind::InvalidFormatterOption,
-                    option: Some("format".into()),
-                    value: Some(v.inspect()),
-                    supported: Some("a Hash of formatter options".into()),
-                })
-            }
-        };
-        let source = Source::new(number, &format.fetch("base", RubyValue::Int(10)))?;
-        let symbols = self.symbols_for(&format)?;
+        let (inline, named) = self.resolved_format(format)?;
+        let source = Source::new(number, &inline.fetch("base", RubyValue::Int(10)))?;
+        let symbols = self.symbols_for(named.as_deref(), &inline)?;
         let options = FormatOptions::new(&source, symbols, &self.precision)?;
         if options.notation_supported() {
             return Ok(Formatted::Notation(render::render_notation(
@@ -264,7 +390,33 @@ impl NumberFormatter {
         self.formatted_number(value, &format)
     }
 
-    fn symbols_for(&self, format: &SymbolMap) -> Result<SymbolMap, FormatterError> {
+    /// `NumberFormatter#resolved_format`: a String `format:` with an
+    /// authority names one of its formats (the inline options are then
+    /// empty); without one it is `validated_format`'s refusal. Anything else
+    /// is the inline options, and the named format is the formatter's own.
+    fn resolved_format(
+        &self,
+        format: &HashArg,
+    ) -> Result<(SymbolMap, Option<String>), FormatterError> {
+        if let HashArg::NotHash(value) = format {
+            if let Some(name) = value.string_or_symbol() {
+                if self.authority.is_some() {
+                    return Ok((SymbolMap::new(), Some(name.to_string())));
+                }
+            }
+        }
+        Ok((validated_format(format)?, self.format.clone()))
+    }
+
+    /// `NumberFormatter#symbols_for`: the locale config ⊕ the profile's
+    /// defaults ⊕ the authority's options for the locale and its named
+    /// format ⊕ the caller's symbols ⊕ the template, then the inline options
+    /// over everything.
+    fn symbols_for(
+        &self,
+        named_format: Option<&str>,
+        inline: &SymbolMap,
+    ) -> Result<SymbolMap, FormatterError> {
         let localizer = match &self.localizer_symbols {
             HashArg::Nil => SymbolMap::new(),
             HashArg::Hash(h) => h.clone(),
@@ -289,7 +441,15 @@ impl NumberFormatter {
                 })
             }
         };
-        Ok(resolve_symbols(self.locale, &localizer, template, format))
+        let authority = authority_options(self.authority.as_deref(), self.locale, named_format)?;
+        Ok(resolve_symbols(
+            self.locale,
+            &self.defaults,
+            &authority,
+            &localizer,
+            template,
+            inline,
+        ))
     }
 }
 
