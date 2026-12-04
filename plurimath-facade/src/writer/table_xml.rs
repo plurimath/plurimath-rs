@@ -243,21 +243,34 @@ fn omml_table(table: &Model, rows: &[Value], ctx: &WriterContext) -> Result<Vec<
     if table.field("open_paren").is_null() && table.field("close_paren").is_null() {
         return Ok(vec![table_node]);
     }
+    // ECMA-376 CT_DPr is a sequence: begChr?, sepChr?, endChr?, grow?
+    // (plurimath#651): a strict-schema validator rejects sepChr after endChr.
     let mut delimiter_properties = Vec::new();
-    for (field, tag) in [("open_paren", "m:begChr"), ("close_paren", "m:endChr")] {
-        if !table.field(field).is_null() {
-            delimiter_properties.push(attrs(
-                tag,
-                vec![("m:val".into(), parenthesis(table.field(field), "omml")?)],
-                vec![],
-            ));
-        }
+    if !table.field("open_paren").is_null() {
+        delimiter_properties.push(attrs(
+            "m:begChr",
+            vec![(
+                "m:val".into(),
+                parenthesis(table.field("open_paren"), "omml")?,
+            )],
+            vec![],
+        ));
     }
     delimiter_properties.push(attrs(
         "m:sepChr",
         vec![("m:val".into(), String::new())],
         vec![],
     ));
+    if !table.field("close_paren").is_null() {
+        delimiter_properties.push(attrs(
+            "m:endChr",
+            vec![(
+                "m:val".into(),
+                parenthesis(table.field("close_paren"), "omml")?,
+            )],
+            vec![],
+        ));
+    }
     delimiter_properties.push(el("m:grow", vec![]));
     Ok(vec![el(
         "m:d",
