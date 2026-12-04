@@ -1,6 +1,6 @@
 {
-  "plurimath": "0a1df68a5903d43da13b1e1ef85b6c0523feb1b4",
-  "ruby": "4.0.1",
+  "plurimath": "14daaffd675cd8339a40deb0082ae63ed20ffb0e",
+  "ruby": "4.0.7",
   "rows": [
     {
       "id": "ctor.ustd",
@@ -50,7 +50,7 @@
       },
       "writers": {
         "asciimath": {
-          "output": "ustd(1.230, 0.004)"
+          "output": "\"ustd(1.230, 0.004)\""
         },
         "latex": {
           "output": "1.230(0.004)"
@@ -117,7 +117,7 @@
       },
       "writers": {
         "asciimath": {
-          "output": "ustd(-1.230, 0.004)"
+          "output": "\"ustd(-1.230, 0.004)\""
         },
         "latex": {
           "output": "-1.230(0.004)"
@@ -192,7 +192,7 @@
       },
       "writers": {
         "asciimath": {
-          "output": "uexp(10.0, 0.3, 2)"
+          "output": "\"uexp(10.0, 0.3, 2)\""
         },
         "latex": {
           "output": "(10.0 \\pm 0.3),\\ k = 2"
@@ -275,7 +275,7 @@
       },
       "writers": {
         "asciimath": {
-          "output": "uexp(10.0, 0.3, 2, 0.95)"
+          "output": "\"uexp(10.0, 0.3, 2, 0.95)\""
         },
         "latex": {
           "output": "(10.0 \\pm 0.3),\\ k = 2,\\ p = 0.95"
@@ -358,7 +358,7 @@
       },
       "writers": {
         "asciimath": {
-          "output": "ucov(1.024, 0.983, 1.088, 0.95)"
+          "output": "\"ucov(1.024, 0.983, 1.088, 0.95)\""
         },
         "latex": {
           "output": "1.024,\\ [0.983, 1.088],\\ p = 0.95"
@@ -441,7 +441,7 @@
       },
       "writers": {
         "asciimath": {
-          "output": "ucov(1.024, 0.983, 1.088, 0.95, shortest)"
+          "output": "\"ucov(1.024, 0.983, 1.088, 0.95, shortest)\""
         },
         "latex": {
           "output": "1.024,\\ [0.983, 1.088],\\ p = 0.95"
@@ -524,7 +524,7 @@
       },
       "writers": {
         "asciimath": {
-          "output": "ucov(1.024, 0.983, 1.088, 0.95, symmetric)"
+          "output": "\"ucov(1.024, 0.983, 1.088, 0.95, symmetric)\""
         },
         "latex": {
           "output": "1.024,\\ [0.983, 1.088],\\ p = 0.95"
@@ -596,7 +596,7 @@
       },
       "writers": {
         "asciimath": {
-          "output": "ustd(10.3, 0.2, \"unitsml(J)\")"
+          "output": "\"ustd(10.3, 0.2, \"unitsml(J)\")\""
         },
         "latex": {
           "output": "10.3(0.2) \\mathrm{J}"
@@ -663,7 +663,7 @@
       },
       "writers": {
         "asciimath": {
-          "output": "ustd(10.3, 0.2)"
+          "output": "\"ustd(10.3, 0.2)\""
         },
         "latex": {
           "output": "10.3(0.2)"
@@ -730,7 +730,7 @@
       },
       "writers": {
         "asciimath": {
-          "output": "ustd(-1.230, 0.004)"
+          "output": "\"ustd(-1.230, 0.004)\""
         },
         "latex": {
           "output": "-1.230(0.004)"
@@ -797,7 +797,7 @@
       },
       "writers": {
         "asciimath": {
-          "output": "ustd(10.3, 0.2)"
+          "output": "\"ustd(10.3, 0.2)\""
         },
         "latex": {
           "output": "10.3(0.2)"
@@ -864,7 +864,7 @@
       },
       "writers": {
         "asciimath": {
-          "output": "ustd(38500, 2300)"
+          "output": "\"ustd(38500, 2300)\""
         },
         "latex": {
           "output": "38500(2300)"
@@ -931,7 +931,7 @@
       },
       "writers": {
         "asciimath": {
-          "output": "ustd(38500, 2300)"
+          "output": "\"ustd(38500, 2300)\""
         },
         "latex": {
           "output": "38500(2300)"
@@ -998,7 +998,7 @@
       },
       "writers": {
         "asciimath": {
-          "output": "ustd(0.001024, 0.000003)"
+          "output": "\"ustd(0.001024, 0.000003)\""
         },
         "latex": {
           "output": "0.001024(0.000003)"
@@ -1065,7 +1065,7 @@
       },
       "writers": {
         "asciimath": {
-          "output": "ustd(10.3, 0.206)"
+          "output": "\"ustd(10.3, 0.206)\""
         },
         "latex": {
           "output": "10.3(0.206)"
@@ -1132,7 +1132,7 @@
       },
       "writers": {
         "asciimath": {
-          "output": "ustd(10.3, 0.0515)"
+          "output": "\"ustd(10.3, 0.0515)\""
         },
         "latex": {
           "output": "10.3(0.0515)"
@@ -1199,7 +1199,7 @@
       },
       "writers": {
         "asciimath": {
-          "output": "ustd(10.3, 0.2)"
+          "output": "\"ustd(10.3, 0.2)\""
         },
         "latex": {
           "output": "10.3(0.2)"
@@ -1271,7 +1271,7 @@
       },
       "writers": {
         "asciimath": {
-          "output": "ustd(10.3, 0.2, \"unitsml(cm)\")"
+          "output": "\"ustd(10.3, 0.2, \"unitsml(cm)\")\""
         },
         "latex": {
           "output": "10.3(0.2) \\mathrm{cm}"
@@ -1338,7 +1338,7 @@
       },
       "writers": {
         "asciimath": {
-          "output": "ustd(38500, 2300)"
+          "output": "\"ustd(38500, 2300)\""
         },
         "latex": {
           "output": "38500(2300)"
@@ -1405,7 +1405,7 @@
       },
       "writers": {
         "asciimath": {
-          "output": "ustd(10.3, 0.206)"
+          "output": "\"ustd(10.3, 0.206)\""
         },
         "latex": {
           "output": "10.3(0.206)"
@@ -1472,7 +1472,7 @@
       },
       "writers": {
         "asciimath": {
-          "output": "ustd(10.3, 0.2)"
+          "output": "\"ustd(10.3, 0.2)\""
         },
         "latex": {
           "output": "10.3(0.2)"
@@ -1544,7 +1544,7 @@
       },
       "writers": {
         "asciimath": {
-          "output": "ustd(10.3, 0.2, \"unitsml(cm)\")"
+          "output": "\"ustd(10.3, 0.2, \"unitsml(cm)\")\""
         },
         "latex": {
           "output": "10.3(0.2) \\mathrm{cm}"
@@ -1616,7 +1616,7 @@
       },
       "writers": {
         "asciimath": {
-          "output": "ustd(10.3, 0.2, \"unitsml(cm)\")"
+          "output": "\"ustd(10.3, 0.2, \"unitsml(cm)\")\""
         },
         "latex": {
           "output": "10.3(0.2) \\mathrm{cm}"
@@ -1688,7 +1688,7 @@
       },
       "writers": {
         "asciimath": {
-          "output": "ustd(38500, 2300, \"unitsml(m)\")"
+          "output": "\"ustd(38500, 2300, \"unitsml(m)\")\""
         },
         "latex": {
           "output": "38500(2300) \\mathrm{m}"
@@ -1760,7 +1760,7 @@
       },
       "writers": {
         "asciimath": {
-          "output": "ustd(10.3, 0.206, \"unitsml(cm)\")"
+          "output": "\"ustd(10.3, 0.206, \"unitsml(cm)\")\""
         },
         "latex": {
           "output": "10.3(0.206) \\mathrm{cm}"
@@ -1832,7 +1832,7 @@
       },
       "writers": {
         "asciimath": {
-          "output": "ustd(1.230, 0.004, \"unitsml(g)\")"
+          "output": "\"ustd(1.230, 0.004, \"unitsml(g)\")\""
         },
         "latex": {
           "output": "1.230(0.004) \\mathrm{g}"
@@ -1912,7 +1912,7 @@
       },
       "writers": {
         "asciimath": {
-          "output": "uexp(100.02147, 0.00079, 2, \"unitsml(g)\")"
+          "output": "\"uexp(100.02147, 0.00079, 2, \"unitsml(g)\")\""
         },
         "latex": {
           "output": "(100.02147 \\pm 0.00079) \\mathrm{g},\\ k = 2"

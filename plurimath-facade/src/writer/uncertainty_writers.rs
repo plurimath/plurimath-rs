@@ -245,7 +245,10 @@ fn text_inner(m: &Model, f: &str, ctx: &WriterContext) -> Result<String, String>
             "coverage_interval" => "ucov",
             _ => "",
         };
-        let call = format!("{name}({})", args.join(", "));
+        // The quoted channel (amath#17): the call rides asciimath's own
+        // string literal, so the reader's comma and decimal rules inside
+        // it are the channel's, not the locale's.
+        let call = format!("\"{name}({})\"", args.join(", "));
         return if u.is_null() || unit.is_some() {
             Ok(call)
         } else {
