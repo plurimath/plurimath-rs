@@ -9,6 +9,8 @@ fn base_profile(precision: RubyValue) -> FormatterProfile {
         locale: RubyValue::str("en"),
         localize_number: RubyValue::Nil,
         localizer_symbols: HashArg::empty(),
+        authority: RubyValue::Nil,
+        format: RubyValue::Nil,
         precision,
     }
 }
@@ -193,6 +195,8 @@ fn localize_number_template_and_locales() {
         locale: RubyValue::str("en"),
         localize_number: RubyValue::str("#,##0.### #"),
         localizer_symbols: HashArg::Nil,
+        authority: RubyValue::Nil,
+        format: RubyValue::Nil,
         precision: Nil,
     };
     assert_eq!(
@@ -203,6 +207,8 @@ fn localize_number_template_and_locales() {
         locale: RubyValue::sym("de"),
         localize_number: Nil,
         localizer_symbols: HashArg::Nil,
+        authority: RubyValue::Nil,
+        format: RubyValue::Nil,
         precision: Nil,
     };
     assert_eq!(
@@ -271,6 +277,8 @@ fn explicit_ruby_error_classes() {
         locale: Nil,
         localize_number: RubyValue::sym("#,##0.### #"),
         localizer_symbols: HashArg::Nil,
+        authority: RubyValue::Nil,
+        format: RubyValue::Nil,
         precision: Nil,
     };
     assert_eq!(
@@ -366,4 +374,118 @@ fn omml_semantic_base_structure() {
     );
     // The t_tag path is the flat to_s.
     assert_eq!(with_base("-5", 2, TargetWriter::PlainText), "-0b101");
+}
+
+// --- the shared cases: the Ruby engine's export (plurimath#664 §3) ---------
+
+/// `plurimath-facade/fixtures/number-formatter/number-formatter.json` — a
+/// byte-identical copy of plurimath-testsuite's `exports/number-formatter.json`
+/// (`scripts/gen-formatter-tables.py` checks the copy against its sidecar).
+const EXPORT: &str = include_str!("../../../fixtures/number-formatter/number-formatter.json");
+
+fn exported_value(value: &serde_json::Value) -> RubyValue {
+    match value {
+        serde_json::Value::Null => RubyValue::Nil,
+        serde_json::Value::Bool(flag) => RubyValue::Bool(*flag),
+        serde_json::Value::String(text) => RubyValue::Str(text.clone()),
+        serde_json::Value::Number(number) => {
+            RubyValue::Int(number.as_i64().expect("integer option value"))
+        }
+        other => panic!("unexpected export value {other}"),
+    }
+}
+
+fn exported_hash(value: &serde_json::Value) -> HashArg {
+    match value {
+        serde_json::Value::Null => HashArg::Nil,
+        serde_json::Value::Object(map) => {
+            let mut symbols = SymbolMap::new();
+            for (key, value) in map {
+                symbols.set(key, exported_value(value));
+            }
+            HashArg::Hash(symbols)
+        }
+        other => HashArg::NotHash(exported_value(other)),
+    }
+}
+
+fn exported_option(value: &serde_json::Value) -> RubyValue {
+    value.as_str().map(RubyValue::str).unwrap_or(RubyValue::Nil)
+}
+
+/// `build_formatter` on the export script, per profile.
+fn exported_profile(case: &serde_json::Value) -> FormatterProfile {
+    let locale = case["locale"].as_str().expect("locale").to_string();
+    let localize_number = exported_option(&case["localize_number"]);
+    let symbols = &case["symbols"];
+    if case["profile"] == "standard" {
+        let mut options = match exported_hash(symbols) {
+            HashArg::Hash(hash) => hash,
+            _ => SymbolMap::new(),
+        };
+        options.set("authority", exported_option(&case["authority"]));
+        options.set("format", exported_option(&case["format"]));
+        FormatterProfile::Standard {
+            locale: RubyValue::Str(locale),
+            string_format: localize_number,
+            options: HashArg::Hash(options),
+            precision: RubyValue::Nil,
+        }
+    } else {
+        FormatterProfile::Base {
+            locale: RubyValue::Str(locale),
+            localize_number,
+            localizer_symbols: exported_hash(symbols),
+            authority: exported_option(&case["authority"]),
+            // The export script's base formatter takes no constructor
+            // `format:`; the case's `format` is the per-call argument.
+            format: RubyValue::Nil,
+            precision: RubyValue::Nil,
+        }
+    }
+}
+
+/// `localized_number(input, format: call)`: a case's inline options, else
+/// (base profile) its named format, else nothing.
+fn exported_call(case: &serde_json::Value) -> HashArg {
+    if !case["inline"].is_null() {
+        return exported_hash(&case["inline"]);
+    }
+    if case["profile"] != "standard" && !case["format"].is_null() {
+        return HashArg::NotHash(exported_option(&case["format"]));
+    }
+    HashArg::Nil
+}
+
+#[test]
+fn replays_the_number_formatter_export() {
+    let export: serde_json::Value = serde_json::from_str(EXPORT).expect("the export is JSON");
+    let cases = export["cases"].as_array().expect("cases");
+    assert_eq!(cases.len(), 39);
+    let refusals = cases.iter().filter(|case| !case["error"].is_null()).count();
+    assert_eq!(refusals, 4);
+    for case in cases {
+        let id = case["id"].as_str().expect("id");
+        let input = case["input"].as_str().expect("input");
+        let profile = exported_profile(case);
+        let call = exported_call(case);
+        let result = NumberFormatter::new(&profile)
+            .and_then(|formatter| formatter.localized_number(input, &call));
+        if let Some(expected) = case.get("expected").and_then(|value| value.as_str()) {
+            assert_eq!(result.as_deref(), Ok(expected), "case {id}");
+            continue;
+        }
+        let recorded = case["error"]["message"].as_str().expect("error message");
+        match result {
+            Err(error) => {
+                let message = error
+                    .configuration_message()
+                    .unwrap_or_else(|| panic!("case {id}: non-configuration error {error:?}"));
+                assert_eq!(message, recorded, "case {id}");
+            }
+            Ok(rendered) => {
+                panic!("case {id}: rendered {rendered:?}, expected the refusal {recorded:?}")
+            }
+        }
+    }
 }

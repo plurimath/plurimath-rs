@@ -1,0 +1,14 @@
+{
+  "schema": "plurimath-rs.number-formatter-export/1",
+  "source": {
+    "repository": "https://github.com/plurimath/plurimath-testsuite",
+    "commit": "750ff4825e4c62ea27bf182b181ddac947083423",
+    "path": "exports/number-formatter.json",
+    "oracle_commit": "a83ee452ede56793499af96db975e51e7343be65",
+    "note": "A byte-identical copy; scripts/gen-formatter-tables.py checks it against this sidecar and writes plurimath-facade/src/writer/number_formatter/{formatter_locales,authorities}.rs from it. Re-copy the file together with this sidecar when the export is regenerated."
+  },
+  "payload": {
+    "sha256": "13500abbb8fbaf31350a97bfe18a9d2b52d095f9cded0854126547c4eed96a3b",
+    "case_table_sha256": "31d8ecd7a8be74e4f734213b2feeebf301d208fa2ba13e76e601c2b59c80d216"
+  }
+}
