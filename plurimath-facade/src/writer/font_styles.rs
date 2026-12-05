@@ -163,6 +163,15 @@ fn font_children(v: &Value, ctx: &WriterContext) -> Result<Vec<Xml>, String> {
     if ["Text", "Mbox"].contains(&m.kind()) {
         return super::text_content::direct_omml(&m);
     }
+    if m.kind() == "Ms" {
+        // A font style builds the run around the literal itself.
+        return Ok(vec![el(
+            "m:t",
+            vec![xml_text(&super::leaf_nodes::ms_literal(
+                m.field("parameter_one"),
+            )?)],
+        )]);
+    }
     strict_slot_xml(v, "omml", ctx, false)
 }
 pub(super) fn xml(m: &Model, f: &str, ctx: &WriterContext) -> Result<Vec<Xml>, String> {

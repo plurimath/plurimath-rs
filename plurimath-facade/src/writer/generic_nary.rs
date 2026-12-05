@@ -363,10 +363,10 @@ pub(super) fn xml(m: &Model, f: &str, ctx: &WriterContext) -> Result<Vec<Xml>, S
             },
         ));
         if b.is_null() {
-            properties.push(value_attr("m:subHide", "1".into()));
+            properties.push(value_attr("m:subHide", "on".into()));
         }
         if c.is_null() {
-            properties.push(value_attr("m:supHide", "1".into()));
+            properties.push(value_attr("m:supHide", "on".into()));
         }
         properties.push(control_properties());
         return Ok(vec![el(

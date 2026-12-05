@@ -140,7 +140,7 @@ pub(super) fn xml(m: &Model, f: &str, ctx: &WriterContext) -> Result<Vec<Xml>, S
             "m:groupChr",
             vec![
                 el(
-                    "m:groupChrPR",
+                    "m:groupChrPr",
                     vec![
                         attrs("m:chr", vec![("m:val".into(), "_".into())], vec![]),
                         attrs("m:pos", vec![("m:val".into(), "bot".into())], vec![]),

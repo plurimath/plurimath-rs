@@ -285,12 +285,13 @@ pub(super) fn xml(m: &Model, format: &str, ctx: &WriterContext) -> Result<Vec<Xm
     let b = m.field("parameter_two");
     let c = m.field("parameter_three");
     if format == "omml" {
+        // ECMA-376 CT_SPre is a sequence: sPrePr?, sub, sup, e.
         return Ok(vec![el(
             "m:sPre",
             vec![
-                el("m:e", xml_slot(a, format, ctx)?),
                 el("m:sub", xml_slot(b, format, ctx)?),
                 el("m:sup", xml_slot(c, format, ctx)?),
+                el("m:e", xml_slot(a, format, ctx)?),
             ],
         )]);
     }
