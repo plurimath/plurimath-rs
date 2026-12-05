@@ -1,4 +1,5 @@
 //! Source Math::Function::Menclose (enclosure notation) writers.
+use super::formatter_context::source_error;
 use super::{attrs, child, el, strict_slot_xml, Model, Value, WriterContext, Xml};
 
 const SIDES: [(&str, &str); 4] = [
@@ -47,6 +48,22 @@ fn notation(m: &Model) -> Result<String, String> {
         )),
     }
 }
+/// The notation as the MathML and HTML writers write it: no notation is an
+/// empty attribute, not a refusal.
+fn notation_attribute(m: &Model) -> Result<String, String> {
+    match m.field("parameter_one") {
+        Value::Null => Ok(String::new()),
+        _ => notation(m),
+    }
+}
+/// A notation as a Ruby message inspects it: a quoted string, or nil.
+fn inspected(m: &Model) -> String {
+    match m.field("parameter_one") {
+        Value::String(s) => format!("{s:?}"),
+        Value::Null => "nil".into(),
+        other => other.to_string(),
+    }
+}
 fn two(m: &Model) -> &Value {
     m.field("parameter_two")
 }
@@ -63,9 +80,25 @@ pub(super) fn text_writer(m: &Model, f: &str, ctx: &WriterContext) -> Result<Str
         }
     };
     match f {
-        "asciimath" | "latex" => body(ctx),
+        // plurimath 0.12 refuses every AsciiMath enclosure and every LaTeX one
+        // but a box, which rides as \boxed.
+        "asciimath" => Err(source_error(
+            ctx,
+            "Plurimath::Errors::UnsupportedSerialization",
+            format!("Unsupported AsciiMath enclosure: {}", inspected(m)),
+        )),
+        "latex" => {
+            if notation_attribute(m)? != "box" {
+                return Err(source_error(
+                    ctx,
+                    "Plurimath::Errors::UnsupportedSerialization",
+                    format!("Unsupported LaTeX enclosure: {}", inspected(m)),
+                ));
+            }
+            Ok(format!("\\boxed{{{}}}", body(ctx)?))
+        }
         "html" => {
-            let n = notation(m)?;
+            let n = notation_attribute(m)?;
             Ok(format!(
                 "<menclose notation=\"{n}\">{}</menclose>",
                 body(ctx)?
@@ -106,8 +139,8 @@ fn flag(tag: &str) -> Xml {
     attrs(tag, vec![("m:val".into(), "on".into())], vec![])
 }
 pub(super) fn xml(m: &Model, f: &str, ctx: &WriterContext) -> Result<Vec<Xml>, String> {
-    let n = notation(m)?;
     if f == "mathml" {
+        let n = notation_attribute(m)?;
         let v = two(m);
         let body = if present(v) {
             strict_slot_xml(v, f, ctx, false)?
@@ -116,6 +149,7 @@ pub(super) fn xml(m: &Model, f: &str, ctx: &WriterContext) -> Result<Vec<Xml>, S
         };
         return Ok(vec![attrs("menclose", vec![("notation".into(), n)], body)]);
     }
+    let n = notation(m)?;
     let mut parts = vec![];
     if !["box", "circle", "roundedbox"].contains(&n.as_str()) {
         let mut pr = vec![];

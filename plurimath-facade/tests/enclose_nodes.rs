@@ -20,8 +20,35 @@ fn menclose(notation: Value, body: Value) -> Value {
 #[test]
 fn menclose_text_writers() {
     let m = || menclose(json!("longdiv"), sym("x"));
-    assert_eq!(write(m(), "asciimath").unwrap(), "x");
-    assert_eq!(write(m(), "latex").unwrap(), "x");
+    // plurimath 0.12: an enclosure has no AsciiMath spelling, and no LaTeX
+    // one but a box.
+    let refused = write(m(), "asciimath").unwrap_err();
+    assert!(
+        refused.contains("Unsupported AsciiMath enclosure: \\\"longdiv\\\""),
+        "{refused}"
+    );
+    // The formula writer wraps the source error as a ParseError with that cause.
+    assert!(
+        refused.contains("\"source_class\":\"Plurimath::Math::ParseError\""),
+        "{refused}"
+    );
+    assert!(
+        refused.contains("\"source_class\":\"Plurimath::Errors::UnsupportedSerialization\""),
+        "{refused}"
+    );
+    let refused = write(m(), "latex").unwrap_err();
+    assert!(
+        refused.contains("Unsupported LaTeX enclosure: \\\"longdiv\\\""),
+        "{refused}"
+    );
+    assert_eq!(
+        write(menclose(json!("box"), sym("x")), "latex").unwrap(),
+        "\\boxed{x}"
+    );
+    assert_eq!(
+        write(menclose(Value::Null, sym("x")), "html").unwrap(),
+        "<menclose notation=\"\">x</menclose>"
+    );
     assert_eq!(write(m(), "unicodemath").unwrap(), "⟌(x)");
     assert_eq!(
         write(menclose(json!("left right"), sym("x")), "unicodemath").unwrap(),
@@ -50,6 +77,9 @@ fn menclose_xml_writers() {
     }
     assert!(!omml.contains("hideTop"), "{omml}");
     assert!(write(menclose(Value::Null, sym("x")), "omml").is_err());
+    // No notation is an empty attribute, as the MathML writer writes it.
+    let mathml = write(menclose(Value::Null, sym("x")), "mathml").unwrap();
+    assert!(mathml.contains("<menclose notation=\"\">"), "{mathml}");
 }
 
 #[test]
