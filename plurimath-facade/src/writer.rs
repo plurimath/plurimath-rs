@@ -1054,7 +1054,9 @@ fn abs_xml(m: &Model, f: &str, ctx: &WriterContext) -> Result<Vec<Xml>, String> 
         }
         return Ok(vec![el("mrow", content)]);
     }
-    let mut props = vec![word_properties(false)];
+    // ECMA-376 CT_DPr is a sequence: begChr?, sepChr?, endChr?, grow?, shp?,
+    // ctrlPr?, and the run properties belong to its ctrlPr.
+    let mut props: Vec<Xml> = vec![];
     if !present(m.field("open_paren")) {
         props.push(attrs(
             "m:begChr",
@@ -1062,6 +1064,7 @@ fn abs_xml(m: &Model, f: &str, ctx: &WriterContext) -> Result<Vec<Xml>, String> 
             vec![],
         ));
     }
+    props.push(attrs("m:sepChr", vec![("m:val".into(), "".into())], vec![]));
     if !present(m.field("close_paren")) {
         props.push(attrs(
             "m:endChr",
@@ -1069,8 +1072,8 @@ fn abs_xml(m: &Model, f: &str, ctx: &WriterContext) -> Result<Vec<Xml>, String> 
             vec![],
         ));
     }
-    props.push(attrs("m:sepChr", vec![("m:val".into(), "".into())], vec![]));
     props.push(el("m:grow", vec![]));
+    props.push(el("m:ctrlPr", vec![word_properties(false)]));
     Ok(vec![el(
         "m:d",
         vec![el("m:dPr", props), el("m:e", omml_slot(value, f, ctx)?)],

@@ -214,9 +214,6 @@ pub(super) fn xml_writer(m: &Model, f: &str) -> Result<Vec<Xml>, String> {
         }]);
     }
     let t = el("m:t", vec![text(&omml_value(v)?)]);
-    if m.kind() == "Mbox" {
-        return Ok(vec![t]);
-    }
     let lang = m.field("lang");
     let omml = lang == "omml" || lang["string"] == "omml";
     let mut c = vec![];

@@ -384,8 +384,9 @@ fn omml(m: &Model, ctx: &WriterContext) -> Result<Vec<Xml>, String> {
         vec![
             val("m:chr", operator),
             val("m:limLoc", constant(m, "lim_location")),
-            val("m:subHide", if truthy(a) { "0" } else { "1" }),
-            val("m:supHide", if truthy(b) { "0" } else { "1" }),
+            // ST_OnOff spells its values on and off.
+            val("m:subHide", if truthy(a) { "off" } else { "on" }),
+            val("m:supHide", if truthy(b) { "off" } else { "on" }),
         ],
     );
     Ok(vec![el(

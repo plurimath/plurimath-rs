@@ -62,6 +62,10 @@ fn ruby_string(v: &Value) -> Result<String, String> {
     use crate::source_values::{decode, to_s, Domain, Profile};
     to_s(&decode(v, Domain::Literal, Profile::Canonical)?)
 }
+// The quoted literal of a MathML ms element, as its writer spells it.
+pub(super) fn ms_literal(v: &Value) -> Result<String, String> {
+    Ok(format!("“{}”", ruby_string(v)?))
+}
 pub(super) fn handles(m: &Model) -> bool {
     matches!(
         m.class.as_str(),
@@ -224,9 +228,16 @@ pub(super) fn xml(m: &Model, f: &str, ctx: &WriterContext) -> Result<Vec<Xml>, S
                     )?)],
                 )])
             } else {
+                // A string literal is a plain run: ECMA-376 has no bare m:t.
                 Ok(vec![el(
-                    "m:t",
-                    vec![text(&format!("“{}”", ruby_string(a)?))],
+                    "m:r",
+                    vec![
+                        el(
+                            "m:rPr",
+                            vec![attrs("m:sty", vec![("m:val".into(), "p".into())], vec![])],
+                        ),
+                        el("m:t", vec![text(&ms_literal(a)?)]),
+                    ],
                 )])
             }
         }
