@@ -2,13 +2,13 @@
   "schema": "plurimath-rs.number-formatter-export/1",
   "source": {
     "repository": "https://github.com/plurimath/plurimath-testsuite",
-    "commit": "cfe95f61992318721a8dfb1838a530ba9e5599a0",
+    "commit": "650acf81096b0d920655c5ed4b0aae529ce4bb15",
     "path": "exports/number-formatter.json",
-    "oracle_commit": "14daaffd675cd8339a40deb0082ae63ed20ffb0e",
+    "oracle_commit": "c576a88c0904d72a6f2520ab0b19ceb744b5ae8c",
     "note": "A byte-identical copy; scripts/gen-formatter-tables.py checks it against this sidecar and writes plurimath-facade/src/writer/number_formatter/{formatter_locales,authorities}.rs from it. Re-copy the file together with this sidecar when the export is regenerated."
   },
   "payload": {
-    "sha256": "a494fc4c034c053d871008ef5d328d82234af782ccfd89db5d82b04c9ff7ab7d",
-    "case_table_sha256": "36ec7de0d5c1f4a1bd4bedc5aa3203d865d3ad69806faddd489e56c8fbaf4281"
+    "sha256": "837f1fa5901729ffcbc3a5e4247c91279eac1ea323c1d85903571868930923c5",
+    "case_table_sha256": "ff883e690f9543e997d0ca873b50bcd814d109b43f07e742b4842143feae1d13"
   }
 }
