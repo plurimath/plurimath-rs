@@ -157,10 +157,10 @@ pub(crate) struct FormattedNotation {
 }
 
 impl FormattedNotation {
+    /// `FormattedNotation#formatted_exponent`: `exponent_sign: plus` signs every
+    /// exponent that is not negative, the zero one included, as a zero
+    /// coefficient is under `number_sign: plus` (plurimath#678).
     pub(crate) fn formatted_exponent(&self) -> String {
-        if self.exponent == 0 {
-            return "0".into();
-        }
         let abs = self.exponent.unsigned_abs().to_string();
         if self.exponent < 0 {
             format!("-{abs}")

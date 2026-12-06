@@ -93,6 +93,25 @@ fn scientific_and_engineering_notation() {
 }
 
 #[test]
+fn exponent_sign_plus_signs_a_zero_exponent() {
+    // plurimath#678: the sign covers every exponent that is not negative, the
+    // zero one included, as ISO 2533's tables typeset it; bare by default.
+    let plus = [("notation", st("e")), ("exponent_sign", st("plus"))];
+    assert_eq!(s("5", &plus), "5e+0");
+    let carry = [
+        ("notation", st("e")),
+        ("digit_count", Int(2)),
+        ("exponent_sign", st("plus")),
+    ];
+    assert_eq!(s("9.999", &carry), "10e+0");
+    assert_eq!(s("5", &[("notation", st("e"))]), "5e0");
+    assert_eq!(
+        s("9.999", &[("notation", st("e")), ("digit_count", Int(2))]),
+        "10e0"
+    );
+}
+
+#[test]
 fn significant_carry_drops_decimal_point() {
     // Significant#increment_fractional overflows "" and the point is dropped.
     assert_eq!(s("9.996", &[("significant", Int(3))]), "10");
@@ -461,7 +480,7 @@ fn exported_call(case: &serde_json::Value) -> HashArg {
 fn replays_the_number_formatter_export() {
     let export: serde_json::Value = serde_json::from_str(EXPORT).expect("the export is JSON");
     let cases = export["cases"].as_array().expect("cases");
-    assert_eq!(cases.len(), 42);
+    assert_eq!(cases.len(), 45);
     let refusals = cases.iter().filter(|case| !case["error"].is_null()).count();
     assert_eq!(refusals, 4);
     for case in cases {
