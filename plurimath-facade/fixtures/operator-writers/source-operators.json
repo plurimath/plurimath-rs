@@ -1305,10 +1305,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "&#x27;_(1)^(2)"
+          "value": "'_(1)^(2)"
         },
         "latex": {
-          "value": "&#x27;_{1}^{2}"
+          "value": "'_{1}^{2}"
         },
         "html": {
           "value": "<i>&#x27;</i><sub>1</sub><sup>2</sup>"
@@ -3099,10 +3099,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "x_(&#x27;)^(2)"
+          "value": "x_(')^(2)"
         },
         "latex": {
-          "value": "x_{&#x27;}^{2}"
+          "value": "x_{'}^{2}"
         },
         "html": {
           "value": "<i>x</i><sub>&#x27;</sub><sup>2</sup>"
@@ -4860,10 +4860,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "x_(1)^(&#x27;)"
+          "value": "x_(1)^(')"
         },
         "latex": {
-          "value": "x_{1}^{&#x27;}"
+          "value": "x_{1}^{'}"
         },
         "html": {
           "value": "<i>x</i><sub>1</sub><sup>&#x27;</sup>"
@@ -5660,10 +5660,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "x_(1)^(&#x27;)"
+          "value": "x_(1)^(')"
         },
         "latex": {
-          "value": "x_{1}^{&#x27;}"
+          "value": "x_{1}^{'}"
         },
         "html": {
           "value": "<i>x</i><sub>1</sub><sup>&#x27;</sup>"

@@ -224,10 +224,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "arg(&#x3b1;)"
+          "value": "arg(α)"
         },
         "latex": {
-          "value": "\\arg{&#x3b1;}"
+          "value": "\\arg{α}"
         },
         "html": {
           "value": "<i>&#x3b1;</i>"
@@ -778,10 +778,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "arg(&#x3b1;)"
+          "value": "arg(α)"
         },
         "latex": {
-          "value": "\\arg{&#x3b1;}"
+          "value": "\\arg{α}"
         },
         "html": {
           "value": "<i>&#x3b1;</i>"
@@ -2058,10 +2058,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "arg(x)(&#x3b1;)"
+          "value": "arg(x)(α)"
         },
         "latex": {
-          "value": "\\arg{x}{&#x3b1;}"
+          "value": "\\arg{x}{α}"
         },
         "html": {
           "value": "<i>x</i><i>&#x3b1;</i>"
@@ -2664,10 +2664,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "arg(1)(&#x3b1;)"
+          "value": "arg(1)(α)"
         },
         "latex": {
-          "value": "\\arg{1}{&#x3b1;}"
+          "value": "\\arg{1}{α}"
         },
         "html": {
           "value": "<i>1</i><i>&#x3b1;</i>"
@@ -3278,10 +3278,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "arg(\"hi\")(&#x3b1;)"
+          "value": "arg(\"hi\")(α)"
         },
         "latex": {
-          "value": "\\arg{\\text{hi}}{&#x3b1;}"
+          "value": "\\arg{\\text{hi}}{α}"
         },
         "html": {
           "value": "<i>hi</i><i>&#x3b1;</i>"
@@ -3875,10 +3875,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "arg()(&#x3b1;)"
+          "value": "arg()(α)"
         },
         "latex": {
-          "value": "\\arg{ \\left (  \\right ) }{&#x3b1;}"
+          "value": "\\arg{ \\left (  \\right ) }{α}"
         },
         "html": {
           "value": "<i><i>none</i></i><i>&#x3b1;</i>"
@@ -4476,10 +4476,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "arg()(&#x3b1;)"
+          "value": "arg()(α)"
         },
         "latex": {
-          "value": "\\arg{ \\left (  \\right ) }{&#x3b1;}"
+          "value": "\\arg{ \\left (  \\right ) }{α}"
         },
         "html": {
           "value": "<i></i><i>&#x3b1;</i>"
@@ -5169,10 +5169,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "arg(x 1)(&#x3b1;)"
+          "value": "arg(x 1)(α)"
         },
         "latex": {
-          "value": "\\arg{ \\left ( x 1 \\right ) }{&#x3b1;}"
+          "value": "\\arg{ \\left ( x 1 \\right ) }{α}"
         },
         "html": {
           "value": "<i>x 1</i><i>&#x3b1;</i>"
@@ -6013,10 +6013,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "arg((x 1))(&#x3b1;)"
+          "value": "arg((x 1))(α)"
         },
         "latex": {
-          "value": "\\arg{ \\left ( ( x 1 ) \\right ) }{&#x3b1;}"
+          "value": "\\arg{ \\left ( ( x 1 ) \\right ) }{α}"
         },
         "html": {
           "value": "<i><i>(</i>x1<i>)</i></i><i>&#x3b1;</i>"

@@ -1123,10 +1123,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "&#x27;_(1)^(2) x"
+          "value": "'_(1)^(2) x"
         },
         "latex": {
-          "value": "&#x27;_{1}^{2} x"
+          "value": "'_{1}^{2} x"
         },
         "html": {
           "error": {
@@ -2623,10 +2623,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "int_(&#x27;)^(2) x"
+          "value": "int_(')^(2) x"
         },
         "latex": {
-          "value": "\\int_{&#x27;}^{2} x"
+          "value": "\\int_{'}^{2} x"
         },
         "html": {
           "error": {
@@ -4097,10 +4097,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "int_(1)^(&#x27;) x"
+          "value": "int_(1)^(') x"
         },
         "latex": {
-          "value": "\\int_{1}^{&#x27;} x"
+          "value": "\\int_{1}^{'} x"
         },
         "html": {
           "error": {
@@ -5611,10 +5611,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "int_(1)^(2) &#x27;"
+          "value": "int_(1)^(2) '"
         },
         "latex": {
-          "value": "\\int_{1}^{2} &#x27;"
+          "value": "\\int_{1}^{2} '"
         },
         "html": {
           "error": {
@@ -32145,10 +32145,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "sum_(1)^(&#x27;) x"
+          "value": "sum_(1)^(') x"
         },
         "latex": {
-          "value": "\\sum_{1}^{&#x27;} x"
+          "value": "\\sum_{1}^{'} x"
         },
         "html": {
           "error": {

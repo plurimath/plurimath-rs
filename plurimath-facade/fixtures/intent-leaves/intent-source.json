@@ -221,10 +221,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "intent(&#x3b1;)"
+          "value": "intent(α)"
         },
         "latex": {
-          "value": "\\intent{&#x3b1;}"
+          "value": "\\intent{α}"
         },
         "html": {
           "value": ""
@@ -781,10 +781,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "intent(&#x3b1;)"
+          "value": "intent(α)"
         },
         "latex": {
-          "value": "\\intent{&#x3b1;}"
+          "value": "\\intent{α}"
         },
         "html": {
           "value": ""
@@ -2052,10 +2052,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "intent(x)(&#x3b1;)"
+          "value": "intent(x)(α)"
         },
         "latex": {
-          "value": "\\intent{x}{&#x3b1;}"
+          "value": "\\intent{x}{α}"
         },
         "html": {
           "value": "<i>x</i>"
@@ -2649,10 +2649,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "intent(1)(&#x3b1;)"
+          "value": "intent(1)(α)"
         },
         "latex": {
-          "value": "\\intent{1}{&#x3b1;}"
+          "value": "\\intent{1}{α}"
         },
         "html": {
           "value": "<i>1</i>"
@@ -3254,10 +3254,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "intent(\"hi\")(&#x3b1;)"
+          "value": "intent(\"hi\")(α)"
         },
         "latex": {
-          "value": "\\intent{\\text{hi}}{&#x3b1;}"
+          "value": "\\intent{\\text{hi}}{α}"
         },
         "html": {
           "value": "<i>hi</i>"
@@ -3842,10 +3842,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "intent()(&#x3b1;)"
+          "value": "intent()(α)"
         },
         "latex": {
-          "value": "\\intent{ \\left (  \\right ) }{&#x3b1;}"
+          "value": "\\intent{ \\left (  \\right ) }{α}"
         },
         "html": {
           "value": "<i><i>none</i></i>"
@@ -4434,10 +4434,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "intent()(&#x3b1;)"
+          "value": "intent()(α)"
         },
         "latex": {
-          "value": "\\intent{ \\left (  \\right ) }{&#x3b1;}"
+          "value": "\\intent{ \\left (  \\right ) }{α}"
         },
         "html": {
           "value": "<i></i>"
@@ -5118,10 +5118,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "intent(x 1)(&#x3b1;)"
+          "value": "intent(x 1)(α)"
         },
         "latex": {
-          "value": "\\intent{ \\left ( x 1 \\right ) }{&#x3b1;}"
+          "value": "\\intent{ \\left ( x 1 \\right ) }{α}"
         },
         "html": {
           "value": "<i>x 1</i>"
@@ -5953,10 +5953,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "intent((x 1))(&#x3b1;)"
+          "value": "intent((x 1))(α)"
         },
         "latex": {
-          "value": "\\intent{ \\left ( ( x 1 ) \\right ) }{&#x3b1;}"
+          "value": "\\intent{ \\left ( ( x 1 ) \\right ) }{α}"
         },
         "html": {
           "value": "<i><i>(</i>x1<i>)</i></i>"
