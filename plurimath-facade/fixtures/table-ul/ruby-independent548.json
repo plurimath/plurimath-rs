@@ -46894,10 +46894,10 @@
    "displayStyle": true,
    "writers": {
     "asciimath": {
-     "output": "([1234.5, x], [255.5, 2]&#x2524;"
+     "output": "([1234.5, x], [255.5, 2]┤"
     },
     "latex": {
-     "output": "\\left (\\begin{matrix}1234.5 & x \\\\ 255.5 & 2\\end{matrix}\\right &#x2524;"
+     "output": "\\left (\\begin{matrix}1234.5 & x \\\\ 255.5 & 2\\end{matrix}\\right ┤"
     },
     "html": {
      "output": "<table><tr><td>1234.5</td><td>x</td></tr><tr><td>255.5</td><td>2</td></tr></table>"
@@ -47040,10 +47040,10 @@
    "displayStyle": true,
    "writers": {
     "asciimath": {
-     "output": "([4D2.8_(16), x], [FF.8_(16), 2_(16)]&#x2524;"
+     "output": "([4D2.8_(16), x], [FF.8_(16), 2_(16)]┤"
     },
     "latex": {
-     "output": "\\left (\\begin{matrix}\\mathrm{4D2.8}_{16} & x \\\\ \\mathrm{FF.8}_{16} & \\mathrm{2}_{16}\\end{matrix}\\right &#x2524;"
+     "output": "\\left (\\begin{matrix}\\mathrm{4D2.8}_{16} & x \\\\ \\mathrm{FF.8}_{16} & \\mathrm{2}_{16}\\end{matrix}\\right ┤"
     },
     "html": {
      "output": "<table><tr><td>4D2.8<sub>16</sub></td><td>x</td></tr><tr><td>FF.8<sub>16</sub></td><td>2<sub>16</sub></td></tr></table>"
@@ -47147,10 +47147,10 @@
    "displayStyle": true,
    "writers": {
     "asciimath": {
-     "output": "([x \",\" 1234.5]&#x2524;"
+     "output": "([x \",\" 1234.5]┤"
     },
     "latex": {
-     "output": "\\left (\\begin{matrix}x , 1234.5\\end{matrix}\\right &#x2524;"
+     "output": "\\left (\\begin{matrix}x , 1234.5\\end{matrix}\\right ┤"
     },
     "html": {
      "output": "<table><tr><td>x &#x2c; 1234.5</td></tr></table>"
@@ -47259,10 +47259,10 @@
    "displayStyle": true,
    "writers": {
     "asciimath": {
-     "output": "([x \",\" 4D2.8_(16)]&#x2524;"
+     "output": "([x \",\" 4D2.8_(16)]┤"
     },
     "latex": {
-     "output": "\\left (\\begin{matrix}x , \\mathrm{4D2.8}_{16}\\end{matrix}\\right &#x2524;"
+     "output": "\\left (\\begin{matrix}x , \\mathrm{4D2.8}_{16}\\end{matrix}\\right ┤"
     },
     "html": {
      "output": "<table><tr><td>x &#x2c; 4D2.8<sub>16</sub></td></tr></table>"
@@ -47348,10 +47348,10 @@
    "displayStyle": true,
    "writers": {
     "asciimath": {
-     "output": "([, x]&#x2524;"
+     "output": "([, x]┤"
     },
     "latex": {
-     "output": "\\left (\\begin{matrix}, x\\end{matrix}\\right &#x2524;"
+     "output": "\\left (\\begin{matrix}, x\\end{matrix}\\right ┤"
     },
     "html": {
      "output": "<table><tr><td>&#x2c;x</td></tr></table>"
@@ -47442,10 +47442,10 @@
    "displayStyle": true,
    "writers": {
     "asciimath": {
-     "output": "([, x]&#x2524;"
+     "output": "([, x]┤"
     },
     "latex": {
-     "output": "\\left (\\begin{matrix}, x\\end{matrix}\\right &#x2524;"
+     "output": "\\left (\\begin{matrix}, x\\end{matrix}\\right ┤"
     },
     "html": {
      "output": "<table><tr><td>&#x2c;x</td></tr></table>"
@@ -47503,10 +47503,10 @@
    "displayStyle": true,
    "writers": {
     "asciimath": {
-     "output": "(&#x2524;"
+     "output": "(┤"
     },
     "latex": {
-     "output": "\\left (\\begin{matrix}\\end{matrix}\\right &#x2524;"
+     "output": "\\left (\\begin{matrix}\\end{matrix}\\right ┤"
     },
     "html": {
      "output": "<table></table>"
@@ -47573,10 +47573,10 @@
    "displayStyle": true,
    "writers": {
     "asciimath": {
-     "output": "(&#x2524;"
+     "output": "(┤"
     },
     "latex": {
-     "output": "\\left (\\begin{matrix}\\end{matrix}\\right &#x2524;"
+     "output": "\\left (\\begin{matrix}\\end{matrix}\\right ┤"
     },
     "html": {
      "output": "<table></table>"
@@ -47722,10 +47722,10 @@
    "displayStyle": true,
    "writers": {
     "asciimath": {
-     "output": "([1234.5, x], [255.5, 2]&#x2524;"
+     "output": "([1234.5, x], [255.5, 2]┤"
     },
     "latex": {
-     "output": "\\left (\\begin{matrix}1234.5 & x \\\\ 255.5 & 2\\end{matrix}\\right &#x2524;"
+     "output": "\\left (\\begin{matrix}1234.5 & x \\\\ 255.5 & 2\\end{matrix}\\right ┤"
     },
     "html": {
      "output": "<table><tr><td>1234.5</td><td>x</td></tr><tr><td>255.5</td><td>2</td></tr></table>"
@@ -47876,10 +47876,10 @@
    "displayStyle": true,
    "writers": {
     "asciimath": {
-     "output": "([4D2.8_(16), x], [FF.8_(16), 2_(16)]&#x2524;"
+     "output": "([4D2.8_(16), x], [FF.8_(16), 2_(16)]┤"
     },
     "latex": {
-     "output": "\\left (\\begin{matrix}\\mathrm{4D2.8}_{16} & x \\\\ \\mathrm{FF.8}_{16} & \\mathrm{2}_{16}\\end{matrix}\\right &#x2524;"
+     "output": "\\left (\\begin{matrix}\\mathrm{4D2.8}_{16} & x \\\\ \\mathrm{FF.8}_{16} & \\mathrm{2}_{16}\\end{matrix}\\right ┤"
     },
     "html": {
      "output": "<table><tr><td>4D2.8<sub>16</sub></td><td>x</td></tr><tr><td>FF.8<sub>16</sub></td><td>2<sub>16</sub></td></tr></table>"
@@ -47991,10 +47991,10 @@
    "displayStyle": true,
    "writers": {
     "asciimath": {
-     "output": "([x \",\" 1234.5]&#x2524;"
+     "output": "([x \",\" 1234.5]┤"
     },
     "latex": {
-     "output": "\\left (\\begin{matrix}x , 1234.5\\end{matrix}\\right &#x2524;"
+     "output": "\\left (\\begin{matrix}x , 1234.5\\end{matrix}\\right ┤"
     },
     "html": {
      "output": "<table><tr><td>x &#x2c; 1234.5</td></tr></table>"
@@ -48111,10 +48111,10 @@
    "displayStyle": true,
    "writers": {
     "asciimath": {
-     "output": "([x \",\" 4D2.8_(16)]&#x2524;"
+     "output": "([x \",\" 4D2.8_(16)]┤"
     },
     "latex": {
-     "output": "\\left (\\begin{matrix}x , \\mathrm{4D2.8}_{16}\\end{matrix}\\right &#x2524;"
+     "output": "\\left (\\begin{matrix}x , \\mathrm{4D2.8}_{16}\\end{matrix}\\right ┤"
     },
     "html": {
      "output": "<table><tr><td>x &#x2c; 4D2.8<sub>16</sub></td></tr></table>"
@@ -48208,10 +48208,10 @@
    "displayStyle": true,
    "writers": {
     "asciimath": {
-     "output": "([, x]&#x2524;"
+     "output": "([, x]┤"
     },
     "latex": {
-     "output": "\\left (\\begin{matrix}, x\\end{matrix}\\right &#x2524;"
+     "output": "\\left (\\begin{matrix}, x\\end{matrix}\\right ┤"
     },
     "html": {
      "output": "<table><tr><td>&#x2c;x</td></tr></table>"
@@ -48310,10 +48310,10 @@
    "displayStyle": true,
    "writers": {
     "asciimath": {
-     "output": "([, x]&#x2524;"
+     "output": "([, x]┤"
     },
     "latex": {
-     "output": "\\left (\\begin{matrix}, x\\end{matrix}\\right &#x2524;"
+     "output": "\\left (\\begin{matrix}, x\\end{matrix}\\right ┤"
     },
     "html": {
      "output": "<table><tr><td>&#x2c;x</td></tr></table>"
@@ -48379,10 +48379,10 @@
    "displayStyle": true,
    "writers": {
     "asciimath": {
-     "output": "(&#x2524;"
+     "output": "(┤"
     },
     "latex": {
-     "output": "\\left (\\begin{matrix}\\end{matrix}\\right &#x2524;"
+     "output": "\\left (\\begin{matrix}\\end{matrix}\\right ┤"
     },
     "html": {
      "output": "<table></table>"
@@ -48457,10 +48457,10 @@
    "displayStyle": true,
    "writers": {
     "asciimath": {
-     "output": "(&#x2524;"
+     "output": "(┤"
     },
     "latex": {
-     "output": "\\left (\\begin{matrix}\\end{matrix}\\right &#x2524;"
+     "output": "\\left (\\begin{matrix}\\end{matrix}\\right ┤"
     },
     "html": {
      "output": "<table></table>"
@@ -48608,10 +48608,10 @@
    "displayStyle": true,
    "writers": {
     "asciimath": {
-     "output": "([1234.5, x], [255.5, 2]&#x2524;"
+     "output": "([1234.5, x], [255.5, 2]┤"
     },
     "latex": {
-     "output": "\\left (\\begin{matrix}1234.5 & x \\\\ 255.5 & 2\\end{matrix}\\right &#x2524;"
+     "output": "\\left (\\begin{matrix}1234.5 & x \\\\ 255.5 & 2\\end{matrix}\\right ┤"
     },
     "html": {
      "output": "<table><tr><td>1234.5</td><td>x</td></tr><tr><td>255.5</td><td>2</td></tr></table>"
@@ -48758,10 +48758,10 @@
    "displayStyle": true,
    "writers": {
     "asciimath": {
-     "output": "([4D2.8_(16), x], [FF.8_(16), 2_(16)]&#x2524;"
+     "output": "([4D2.8_(16), x], [FF.8_(16), 2_(16)]┤"
     },
     "latex": {
-     "output": "\\left (\\begin{matrix}\\mathrm{4D2.8}_{16} & x \\\\ \\mathrm{FF.8}_{16} & \\mathrm{2}_{16}\\end{matrix}\\right &#x2524;"
+     "output": "\\left (\\begin{matrix}\\mathrm{4D2.8}_{16} & x \\\\ \\mathrm{FF.8}_{16} & \\mathrm{2}_{16}\\end{matrix}\\right ┤"
     },
     "html": {
      "output": "<table><tr><td>4D2.8<sub>16</sub></td><td>x</td></tr><tr><td>FF.8<sub>16</sub></td><td>2<sub>16</sub></td></tr></table>"
@@ -48869,10 +48869,10 @@
    "displayStyle": true,
    "writers": {
     "asciimath": {
-     "output": "([x \",\" 1234.5]&#x2524;"
+     "output": "([x \",\" 1234.5]┤"
     },
     "latex": {
-     "output": "\\left (\\begin{matrix}x , 1234.5\\end{matrix}\\right &#x2524;"
+     "output": "\\left (\\begin{matrix}x , 1234.5\\end{matrix}\\right ┤"
     },
     "html": {
      "output": "<table><tr><td>x &#x2c; 1234.5</td></tr></table>"
@@ -48985,10 +48985,10 @@
    "displayStyle": true,
    "writers": {
     "asciimath": {
-     "output": "([x \",\" 4D2.8_(16)]&#x2524;"
+     "output": "([x \",\" 4D2.8_(16)]┤"
     },
     "latex": {
-     "output": "\\left (\\begin{matrix}x , \\mathrm{4D2.8}_{16}\\end{matrix}\\right &#x2524;"
+     "output": "\\left (\\begin{matrix}x , \\mathrm{4D2.8}_{16}\\end{matrix}\\right ┤"
     },
     "html": {
      "output": "<table><tr><td>x &#x2c; 4D2.8<sub>16</sub></td></tr></table>"
@@ -49078,10 +49078,10 @@
    "displayStyle": true,
    "writers": {
     "asciimath": {
-     "output": "([, x]&#x2524;"
+     "output": "([, x]┤"
     },
     "latex": {
-     "output": "\\left (\\begin{matrix}, x\\end{matrix}\\right &#x2524;"
+     "output": "\\left (\\begin{matrix}, x\\end{matrix}\\right ┤"
     },
     "html": {
      "output": "<table><tr><td>&#x2c;x</td></tr></table>"
@@ -49176,10 +49176,10 @@
    "displayStyle": true,
    "writers": {
     "asciimath": {
-     "output": "([, x]&#x2524;"
+     "output": "([, x]┤"
     },
     "latex": {
-     "output": "\\left (\\begin{matrix}, x\\end{matrix}\\right &#x2524;"
+     "output": "\\left (\\begin{matrix}, x\\end{matrix}\\right ┤"
     },
     "html": {
      "output": "<table><tr><td>&#x2c;x</td></tr></table>"
@@ -49241,10 +49241,10 @@
    "displayStyle": true,
    "writers": {
     "asciimath": {
-     "output": "(&#x2524;"
+     "output": "(┤"
     },
     "latex": {
-     "output": "\\left (\\begin{matrix}\\end{matrix}\\right &#x2524;"
+     "output": "\\left (\\begin{matrix}\\end{matrix}\\right ┤"
     },
     "html": {
      "output": "<table></table>"
@@ -49315,10 +49315,10 @@
    "displayStyle": true,
    "writers": {
     "asciimath": {
-     "output": "(&#x2524;"
+     "output": "(┤"
     },
     "latex": {
-     "output": "\\left (\\begin{matrix}\\end{matrix}\\right &#x2524;"
+     "output": "\\left (\\begin{matrix}\\end{matrix}\\right ┤"
     },
     "html": {
      "output": "<table></table>"
@@ -49462,10 +49462,10 @@
    "displayStyle": true,
    "writers": {
     "asciimath": {
-     "output": "([1234.5, x], [255.5, 2]&#x2524;"
+     "output": "([1234.5, x], [255.5, 2]┤"
     },
     "latex": {
-     "output": "\\left (\\begin{matrix}1234.5 & x \\\\ 255.5 & 2\\end{matrix}\\right &#x2524;"
+     "output": "\\left (\\begin{matrix}1234.5 & x \\\\ 255.5 & 2\\end{matrix}\\right ┤"
     },
     "html": {
      "output": "<table><tr><td>1234.5</td><td>x</td></tr><tr><td>255.5</td><td>2</td></tr></table>"
@@ -49608,10 +49608,10 @@
    "displayStyle": true,
    "writers": {
     "asciimath": {
-     "output": "([4D2.8_(16), x], [FF.8_(16), 2_(16)]&#x2524;"
+     "output": "([4D2.8_(16), x], [FF.8_(16), 2_(16)]┤"
     },
     "latex": {
-     "output": "\\left (\\begin{matrix}\\mathrm{4D2.8}_{16} & x \\\\ \\mathrm{FF.8}_{16} & \\mathrm{2}_{16}\\end{matrix}\\right &#x2524;"
+     "output": "\\left (\\begin{matrix}\\mathrm{4D2.8}_{16} & x \\\\ \\mathrm{FF.8}_{16} & \\mathrm{2}_{16}\\end{matrix}\\right ┤"
     },
     "html": {
      "output": "<table><tr><td>4D2.8<sub>16</sub></td><td>x</td></tr><tr><td>FF.8<sub>16</sub></td><td>2<sub>16</sub></td></tr></table>"
@@ -49715,10 +49715,10 @@
    "displayStyle": true,
    "writers": {
     "asciimath": {
-     "output": "([x \",\" 1234.5]&#x2524;"
+     "output": "([x \",\" 1234.5]┤"
     },
     "latex": {
-     "output": "\\left (\\begin{matrix}x , 1234.5\\end{matrix}\\right &#x2524;"
+     "output": "\\left (\\begin{matrix}x , 1234.5\\end{matrix}\\right ┤"
     },
     "html": {
      "output": "<table><tr><td>x &#x2c; 1234.5</td></tr></table>"
@@ -49831,10 +49831,10 @@
    "displayStyle": true,
    "writers": {
     "asciimath": {
-     "output": "([x \",\" 4D2.8_(16)]&#x2524;"
+     "output": "([x \",\" 4D2.8_(16)]┤"
     },
     "latex": {
-     "output": "\\left (\\begin{matrix}x , \\mathrm{4D2.8}_{16}\\end{matrix}\\right &#x2524;"
+     "output": "\\left (\\begin{matrix}x , \\mathrm{4D2.8}_{16}\\end{matrix}\\right ┤"
     },
     "html": {
      "output": "<table><tr><td>x &#x2c; 4D2.8<sub>16</sub></td></tr></table>"
@@ -49924,10 +49924,10 @@
    "displayStyle": true,
    "writers": {
     "asciimath": {
-     "output": "([, x]&#x2524;"
+     "output": "([, x]┤"
     },
     "latex": {
-     "output": "\\left (\\begin{matrix}, x\\end{matrix}\\right &#x2524;"
+     "output": "\\left (\\begin{matrix}, x\\end{matrix}\\right ┤"
     },
     "html": {
      "output": "<table><tr><td>&#x2c;x</td></tr></table>"
@@ -50022,10 +50022,10 @@
    "displayStyle": true,
    "writers": {
     "asciimath": {
-     "output": "([, x]&#x2524;"
+     "output": "([, x]┤"
     },
     "latex": {
-     "output": "\\left (\\begin{matrix}, x\\end{matrix}\\right &#x2524;"
+     "output": "\\left (\\begin{matrix}, x\\end{matrix}\\right ┤"
     },
     "html": {
      "output": "<table><tr><td>&#x2c;x</td></tr></table>"
@@ -50087,10 +50087,10 @@
    "displayStyle": true,
    "writers": {
     "asciimath": {
-     "output": "(&#x2524;"
+     "output": "(┤"
     },
     "latex": {
-     "output": "\\left (\\begin{matrix}\\end{matrix}\\right &#x2524;"
+     "output": "\\left (\\begin{matrix}\\end{matrix}\\right ┤"
     },
     "html": {
      "output": "<table></table>"
@@ -50161,10 +50161,10 @@
    "displayStyle": true,
    "writers": {
     "asciimath": {
-     "output": "(&#x2524;"
+     "output": "(┤"
     },
     "latex": {
-     "output": "\\left (\\begin{matrix}\\end{matrix}\\right &#x2524;"
+     "output": "\\left (\\begin{matrix}\\end{matrix}\\right ┤"
     },
     "html": {
      "output": "<table></table>"

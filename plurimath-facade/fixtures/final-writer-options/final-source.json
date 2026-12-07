@@ -87101,10 +87101,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "underset(&#x23df;)(x)"
+          "value": "underset(⏟)(x)"
         },
         "latex": {
-          "value": "\\underset{&#x23df;}{x}"
+          "value": "\\underset{\u23df}{x}"
         },
         "html": {
           "value": "<i>&#x23df;</i><i>x</i>"
@@ -87158,10 +87158,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "underset(&#x23df;)(obrace(x))"
+          "value": "underset(⏟)(obrace(x))"
         },
         "latex": {
-          "value": "\\underset{&#x23df;}{\\overbrace{x}}"
+          "value": "\\underset{\u23df}{\\overbrace{x}}"
         },
         "html": {
           "value": "<i>&#x23df;</i><i><i>&#x23de;</i><i>x</i></i>"
@@ -87215,10 +87215,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "underset(&#x23df;)(ubrace(x))"
+          "value": "underset(⏟)(ubrace(x))"
         },
         "latex": {
-          "value": "\\underset{&#x23df;}{\\underbrace{x}}"
+          "value": "\\underset{\u23df}{\\underbrace{x}}"
         },
         "html": {
           "value": "<i>&#x23df;</i><i><i>&#x23df;</i><i>x</i></i>"
@@ -87261,10 +87261,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "underset(&#x23df;)"
+          "value": "underset(⏟)"
         },
         "latex": {
-          "value": "\\underset{&#x23df;}"
+          "value": "\\underset{\u23df}"
         },
         "html": {
           "value": "<i>&#x23df;</i>"
@@ -87315,10 +87315,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "underset(&#x23de;)(x)"
+          "value": "underset(⏞)(x)"
         },
         "latex": {
-          "value": "\\underset{&#x23de;}{x}"
+          "value": "\\underset{\u23de}{x}"
         },
         "html": {
           "value": "<i>&#x23de;</i><i>x</i>"
@@ -87372,10 +87372,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "underset(&#x23de;)(obrace(x))"
+          "value": "underset(⏞)(obrace(x))"
         },
         "latex": {
-          "value": "\\underset{&#x23de;}{\\overbrace{x}}"
+          "value": "\\underset{\u23de}{\\overbrace{x}}"
         },
         "html": {
           "value": "<i>&#x23de;</i><i><i>&#x23de;</i><i>x</i></i>"
@@ -87429,10 +87429,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "underset(&#x23de;)(ubrace(x))"
+          "value": "underset(⏞)(ubrace(x))"
         },
         "latex": {
-          "value": "\\underset{&#x23de;}{\\underbrace{x}}"
+          "value": "\\underset{\u23de}{\\underbrace{x}}"
         },
         "html": {
           "value": "<i>&#x23de;</i><i><i>&#x23df;</i><i>x</i></i>"
@@ -87475,10 +87475,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "underset(&#x23de;)"
+          "value": "underset(⏞)"
         },
         "latex": {
-          "value": "\\underset{&#x23de;}"
+          "value": "\\underset{\u23de}"
         },
         "html": {
           "value": "<i>&#x23de;</i>"
@@ -87529,10 +87529,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "underset(&#x332;)(x)"
+          "value": "underset(̲)(x)"
         },
         "latex": {
-          "value": "\\underset{&#x332;}{x}"
+          "value": "\\underset{\u0332}{x}"
         },
         "html": {
           "value": "<i>&#x332;</i><i>x</i>"
@@ -87586,10 +87586,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "underset(&#x332;)(obrace(x))"
+          "value": "underset(̲)(obrace(x))"
         },
         "latex": {
-          "value": "\\underset{&#x332;}{\\overbrace{x}}"
+          "value": "\\underset{\u0332}{\\overbrace{x}}"
         },
         "html": {
           "value": "<i>&#x332;</i><i><i>&#x23de;</i><i>x</i></i>"
@@ -87643,10 +87643,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "underset(&#x332;)(ubrace(x))"
+          "value": "underset(̲)(ubrace(x))"
         },
         "latex": {
-          "value": "\\underset{&#x332;}{\\underbrace{x}}"
+          "value": "\\underset{\u0332}{\\underbrace{x}}"
         },
         "html": {
           "value": "<i>&#x332;</i><i><i>&#x23df;</i><i>x</i></i>"
@@ -87689,10 +87689,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "underset(&#x332;)"
+          "value": "underset(̲)"
         },
         "latex": {
-          "value": "\\underset{&#x332;}"
+          "value": "\\underset{\u0332}"
         },
         "html": {
           "value": "<i>&#x332;</i>"
@@ -87743,10 +87743,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "underset(&#x305;)(x)"
+          "value": "underset(̅)(x)"
         },
         "latex": {
-          "value": "\\underset{&#x305;}{x}"
+          "value": "\\underset{\u0305}{x}"
         },
         "html": {
           "value": "<i>&#x305;</i><i>x</i>"
@@ -87800,10 +87800,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "underset(&#x305;)(obrace(x))"
+          "value": "underset(̅)(obrace(x))"
         },
         "latex": {
-          "value": "\\underset{&#x305;}{\\overbrace{x}}"
+          "value": "\\underset{\u0305}{\\overbrace{x}}"
         },
         "html": {
           "value": "<i>&#x305;</i><i><i>&#x23de;</i><i>x</i></i>"
@@ -87857,10 +87857,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "underset(&#x305;)(ubrace(x))"
+          "value": "underset(̅)(ubrace(x))"
         },
         "latex": {
-          "value": "\\underset{&#x305;}{\\underbrace{x}}"
+          "value": "\\underset{\u0305}{\\underbrace{x}}"
         },
         "html": {
           "value": "<i>&#x305;</i><i><i>&#x23df;</i><i>x</i></i>"
@@ -87903,10 +87903,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "underset(&#x305;)"
+          "value": "underset(̅)"
         },
         "latex": {
-          "value": "\\underset{&#x305;}"
+          "value": "\\underset{\u0305}"
         },
         "html": {
           "value": "<i>&#x305;</i>"
@@ -87957,10 +87957,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "underset(&#x20d7;)(x)"
+          "value": "underset(⃗)(x)"
         },
         "latex": {
-          "value": "\\underset{&#x20d7;}{x}"
+          "value": "\\underset{\u20d7}{x}"
         },
         "html": {
           "value": "<i>&#x20d7;</i><i>x</i>"
@@ -88014,10 +88014,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "underset(&#x20d7;)(obrace(x))"
+          "value": "underset(⃗)(obrace(x))"
         },
         "latex": {
-          "value": "\\underset{&#x20d7;}{\\overbrace{x}}"
+          "value": "\\underset{\u20d7}{\\overbrace{x}}"
         },
         "html": {
           "value": "<i>&#x20d7;</i><i><i>&#x23de;</i><i>x</i></i>"
@@ -88071,10 +88071,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "underset(&#x20d7;)(ubrace(x))"
+          "value": "underset(⃗)(ubrace(x))"
         },
         "latex": {
-          "value": "\\underset{&#x20d7;}{\\underbrace{x}}"
+          "value": "\\underset{\u20d7}{\\underbrace{x}}"
         },
         "html": {
           "value": "<i>&#x20d7;</i><i><i>&#x23df;</i><i>x</i></i>"
@@ -88117,10 +88117,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "underset(&#x20d7;)"
+          "value": "underset(⃗)"
         },
         "latex": {
-          "value": "\\underset{&#x20d7;}"
+          "value": "\\underset{\u20d7}"
         },
         "html": {
           "value": "<i>&#x20d7;</i>"

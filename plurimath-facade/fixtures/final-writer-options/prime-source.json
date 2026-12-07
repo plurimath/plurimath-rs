@@ -815,10 +815,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "x^(&#x27;)"
+          "value": "x^(')"
         },
         "latex": {
-          "value": "x^{&#x27;}"
+          "value": "x^{'}"
         },
         "html": {
           "value": "<i>x</i><sup>&#x27;</sup>"
@@ -888,10 +888,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "x^(&#x27;)_(1)^(2)"
+          "value": "x^(')_(1)^(2)"
         },
         "latex": {
-          "value": "x^{&#x27;}\\limits_{1}^{2}"
+          "value": "x^{'}\\limits_{1}^{2}"
         },
         "html": {
           "value": "<i><i>x</i><sup>&#x27;</sup></i><i>1</i><i>2</i>"
@@ -938,10 +938,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "x^(&#x2032;)"
+          "value": "x^(′)"
         },
         "latex": {
-          "value": "x^{&#x2032;}"
+          "value": "x^{′}"
         },
         "html": {
           "value": "<i>x</i><sup>&#x2032;</sup>"
@@ -1011,10 +1011,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "x^(&#x2032;)_(1)^(2)"
+          "value": "x^(′)_(1)^(2)"
         },
         "latex": {
-          "value": "x^{&#x2032;}\\limits_{1}^{2}"
+          "value": "x^{′}\\limits_{1}^{2}"
         },
         "html": {
           "value": "<i><i>x</i><sup>&#x2032;</sup></i><i>1</i><i>2</i>"
@@ -1061,10 +1061,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "x^(&#x2033;)"
+          "value": "x^(″)"
         },
         "latex": {
-          "value": "x^{&#x2033;}"
+          "value": "x^{″}"
         },
         "html": {
           "value": "<i>x</i><sup>&#x2033;</sup>"
@@ -1134,10 +1134,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "x^(&#x2033;)_(1)^(2)"
+          "value": "x^(″)_(1)^(2)"
         },
         "latex": {
-          "value": "x^{&#x2033;}\\limits_{1}^{2}"
+          "value": "x^{″}\\limits_{1}^{2}"
         },
         "html": {
           "value": "<i><i>x</i><sup>&#x2033;</sup></i><i>1</i><i>2</i>"
@@ -1184,10 +1184,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "x^(&#x2034;)"
+          "value": "x^(‴)"
         },
         "latex": {
-          "value": "x^{&#x2034;}"
+          "value": "x^{‴}"
         },
         "html": {
           "value": "<i>x</i><sup>&#x2034;</sup>"
@@ -1257,10 +1257,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "x^(&#x2034;)_(1)^(2)"
+          "value": "x^(‴)_(1)^(2)"
         },
         "latex": {
-          "value": "x^{&#x2034;}\\limits_{1}^{2}"
+          "value": "x^{‴}\\limits_{1}^{2}"
         },
         "html": {
           "value": "<i><i>x</i><sup>&#x2034;</sup></i><i>1</i><i>2</i>"
@@ -1307,10 +1307,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "x^(&#x2057;)"
+          "value": "x^(⁗)"
         },
         "latex": {
-          "value": "x^{&#x2057;}"
+          "value": "x^{⁗}"
         },
         "html": {
           "value": "<i>x</i><sup>&#x2057;</sup>"
@@ -1380,10 +1380,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "x^(&#x2057;)_(1)^(2)"
+          "value": "x^(⁗)_(1)^(2)"
         },
         "latex": {
-          "value": "x^{&#x2057;}\\limits_{1}^{2}"
+          "value": "x^{⁗}\\limits_{1}^{2}"
         },
         "html": {
           "value": "<i><i>x</i><sup>&#x2057;</sup></i><i>1</i><i>2</i>"
@@ -1430,10 +1430,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "x^(prefix&#x2032;suffix)"
+          "value": "x^(prefix′suffix)"
         },
         "latex": {
-          "value": "x^{prefix&#x2032;suffix}"
+          "value": "x^{prefix′suffix}"
         },
         "html": {
           "value": "<i>x</i><sup>prefix&#x2032;suffix</sup>"
@@ -1503,10 +1503,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "x^(prefix&#x2032;suffix)_(1)^(2)"
+          "value": "x^(prefix′suffix)_(1)^(2)"
         },
         "latex": {
-          "value": "x^{prefix&#x2032;suffix}\\limits_{1}^{2}"
+          "value": "x^{prefix′suffix}\\limits_{1}^{2}"
         },
         "html": {
           "value": "<i><i>x</i><sup>prefix&#x2032;suffix</sup></i><i>1</i><i>2</i>"
@@ -1928,10 +1928,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "x^(&#x2032;)"
+          "value": "x^(′)"
         },
         "latex": {
-          "value": "x^{&#x2032;}"
+          "value": "x^{′}"
         },
         "html": {
           "value": "<i>x</i><sup>&#x2032;</sup>"
@@ -2001,10 +2001,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "x^(&#x2032;)_(1)^(2)"
+          "value": "x^(′)_(1)^(2)"
         },
         "latex": {
-          "value": "x^{&#x2032;}\\limits_{1}^{2}"
+          "value": "x^{′}\\limits_{1}^{2}"
         },
         "html": {
           "value": "<i><i>x</i><sup>&#x2032;</sup></i><i>1</i><i>2</i>"

@@ -288,7 +288,7 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "(&#x3b8; \\\n  &#x3b3;)_(&#x2222; \\\n  &#xd3;)^(sum \\\n  prod)"
+          "value": "(θ \\\n  γ)_(∢ \\\n  Ó)^(sum \\\n  prod)"
         }
       }
     },
@@ -816,7 +816,7 @@
       "options": {},
       "writers": {
         "latex": {
-          "value": "&#x3b8; \\\\  &#x3b3;\\limits_{&#x2222; \\\\  &#xd3;}^{\\sum \\\\  \\prod}"
+          "value": "θ \\\\  γ\\limits_{∢ \\\\  Ó}^{\\sum \\\\  \\prod}"
         }
       }
     },

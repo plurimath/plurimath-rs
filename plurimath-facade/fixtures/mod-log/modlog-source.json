@@ -1175,10 +1175,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": " mod &#x2032;"
+          "value": " mod ′"
         },
         "latex": {
-          "value": " \\mod {&#x2032;}"
+          "value": " \\mod {′}"
         },
         "html": {
           "value": "<i>mod</i><i>&#x2032;</i>"
@@ -2470,7 +2470,7 @@
           }
         },
         "latex": {
-          "value": " \\mod {&#x2032;}"
+          "value": " \\mod {′}"
         },
         "html": {
           "value": "<i>mod</i><i>&#x2032;</i>"
@@ -5315,10 +5315,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "x mod &#x2032;"
+          "value": "x mod ′"
         },
         "latex": {
-          "value": "{x} \\mod {&#x2032;}"
+          "value": "{x} \\mod {′}"
         },
         "html": {
           "value": "<i>x</i><i>mod</i><i>&#x2032;</i>"
@@ -6698,10 +6698,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "1 mod &#x2032;"
+          "value": "1 mod ′"
         },
         "latex": {
-          "value": "{1} \\mod {&#x2032;}"
+          "value": "{1} \\mod {′}"
         },
         "html": {
           "value": "<i>1</i><i>mod</i><i>&#x2032;</i>"
@@ -8045,10 +8045,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "\"t\" mod &#x2032;"
+          "value": "\"t\" mod ′"
         },
         "latex": {
-          "value": "{\\text{t}} \\mod {&#x2032;}"
+          "value": "{\\text{t}} \\mod {′}"
         },
         "html": {
           "value": "<i>t</i><i>mod</i><i>&#x2032;</i>"
@@ -9367,10 +9367,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": " mod &#x2032;"
+          "value": " mod ′"
         },
         "latex": {
-          "value": "{} \\mod {&#x2032;}"
+          "value": "{} \\mod {′}"
         },
         "html": {
           "value": "<i><i>none</i></i><i>mod</i><i>&#x2032;</i>"
@@ -11065,10 +11065,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "x 1 mod &#x2032;"
+          "value": "x 1 mod ′"
         },
         "latex": {
-          "value": "{x 1} \\mod {&#x2032;}"
+          "value": "{x 1} \\mod {′}"
         },
         "html": {
           "value": "<i>x 1</i><i>mod</i><i>&#x2032;</i>"
@@ -12463,10 +12463,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": " mod &#x2032;"
+          "value": " mod ′"
         },
         "latex": {
-          "value": "{} \\mod {&#x2032;}"
+          "value": "{} \\mod {′}"
         },
         "html": {
           "value": "<i></i><i>mod</i><i>&#x2032;</i>"
@@ -14396,10 +14396,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "(x 1) mod &#x2032;"
+          "value": "(x 1) mod ′"
         },
         "latex": {
-          "value": "{( x 1 )} \\mod {&#x2032;}"
+          "value": "{( x 1 )} \\mod {′}"
         },
         "html": {
           "value": "<i><i>(</i>x1<i>)</i></i><i>mod</i><i>&#x2032;</i>"
@@ -22620,10 +22620,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "x_(1) mod &#x2032;"
+          "value": "x_(1) mod ′"
         },
         "latex": {
-          "value": "{x_{1}} \\mod {&#x2032;}"
+          "value": "{x_{1}} \\mod {′}"
         },
         "html": {
           "value": "<i><i>x</i><sub>1</sub></i><i>mod</i><i>&#x2032;</i>"
@@ -24262,10 +24262,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "x^(1) mod &#x2032;"
+          "value": "x^(1) mod ′"
         },
         "latex": {
-          "value": "{x^{1}} \\mod {&#x2032;}"
+          "value": "{x^{1}} \\mod {′}"
         },
         "html": {
           "value": "<i><i>x</i><sup>1</sup></i><i>mod</i><i>&#x2032;</i>"
@@ -25673,10 +25673,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "12 mod &#x2032;"
+          "value": "12 mod ′"
         },
         "latex": {
-          "value": "{12} \\mod {&#x2032;}"
+          "value": "{12} \\mod {′}"
         },
         "html": {
           "value": "<i>12</i><i>mod</i><i>&#x2032;</i>"
@@ -27062,10 +27062,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "12 mod &#x2032;"
+          "value": "12 mod ′"
         },
         "latex": {
-          "value": "{12} \\mod {&#x2032;}"
+          "value": "{12} \\mod {′}"
         },
         "html": {
           "value": "<i>12</i><i>mod</i><i>&#x2032;</i>"
@@ -28409,10 +28409,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "x mod &#x2032;"
+          "value": "x mod ′"
         },
         "latex": {
-          "value": "{x} \\mod {&#x2032;}"
+          "value": "{x} \\mod {′}"
         },
         "html": {
           "value": "<i>x</i><i>mod</i><i>&#x2032;</i>"
@@ -29752,10 +29752,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "x mod &#x2032;"
+          "value": "x mod ′"
         },
         "latex": {
-          "value": "{x} \\mod {&#x2032;}"
+          "value": "{x} \\mod {′}"
         },
         "html": {
           "value": "<i>x</i><i>mod</i><i>&#x2032;</i>"
@@ -29899,10 +29899,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "&#x2032; mod "
+          "value": "′ mod "
         },
         "latex": {
-          "value": "{&#x2032;} \\mod "
+          "value": "{′} \\mod "
         },
         "html": {
           "value": "<i>&#x2032;</i><i>mod</i>"
@@ -29950,7 +29950,7 @@
           }
         },
         "latex": {
-          "value": "{&#x2032;} \\mod "
+          "value": "{′} \\mod "
         },
         "html": {
           "value": "<i>&#x2032;</i><i>mod</i>"
@@ -30063,10 +30063,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "&#x2032; mod x"
+          "value": "′ mod x"
         },
         "latex": {
-          "value": "{&#x2032;} \\mod {x}"
+          "value": "{′} \\mod {x}"
         },
         "html": {
           "value": "<i>&#x2032;</i><i>mod</i><i>x</i>"
@@ -30116,10 +30116,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "&#x2032; mod 1"
+          "value": "′ mod 1"
         },
         "latex": {
-          "value": "{&#x2032;} \\mod {1}"
+          "value": "{′} \\mod {1}"
         },
         "html": {
           "value": "<i>&#x2032;</i><i>mod</i><i>1</i>"
@@ -30167,10 +30167,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "&#x2032; mod \"t\""
+          "value": "′ mod \"t\""
         },
         "latex": {
-          "value": "{&#x2032;} \\mod {\\text{t}}"
+          "value": "{′} \\mod {\\text{t}}"
         },
         "html": {
           "value": "<i>&#x2032;</i><i>mod</i><i>t</i>"
@@ -30217,10 +30217,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "&#x2032; mod "
+          "value": "′ mod "
         },
         "latex": {
-          "value": "{&#x2032;} \\mod {}"
+          "value": "{′} \\mod {}"
         },
         "html": {
           "value": "<i>&#x2032;</i><i>mod</i><i><i>none</i></i>"
@@ -30285,10 +30285,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "&#x2032; mod x 1"
+          "value": "′ mod x 1"
         },
         "latex": {
-          "value": "{&#x2032;} \\mod {x 1}"
+          "value": "{′} \\mod {x 1}"
         },
         "html": {
           "value": "<i>&#x2032;</i><i>mod</i><i>x 1</i>"
@@ -30337,10 +30337,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "&#x2032; mod "
+          "value": "′ mod "
         },
         "latex": {
-          "value": "{&#x2032;} \\mod {}"
+          "value": "{′} \\mod {}"
         },
         "html": {
           "value": "<i>&#x2032;</i><i>mod</i><i></i>"
@@ -30416,10 +30416,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "&#x2032; mod (x 1)"
+          "value": "′ mod (x 1)"
         },
         "latex": {
-          "value": "{&#x2032;} \\mod {( x 1 )}"
+          "value": "{′} \\mod {( x 1 )}"
         },
         "html": {
           "value": "<i>&#x2032;</i><i>mod</i><i><i>(</i>x1<i>)</i></i>"
@@ -30752,10 +30752,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "&#x2032; mod x_(1)"
+          "value": "′ mod x_(1)"
         },
         "latex": {
-          "value": "{&#x2032;} \\mod {x_{1}}"
+          "value": "{′} \\mod {x_{1}}"
         },
         "html": {
           "value": "<i>&#x2032;</i><i>mod</i><i><i>x</i><sub>1</sub></i>"
@@ -30816,10 +30816,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "&#x2032; mod x^(1)"
+          "value": "′ mod x^(1)"
         },
         "latex": {
-          "value": "{&#x2032;} \\mod {x^{1}}"
+          "value": "{′} \\mod {x^{1}}"
         },
         "html": {
           "value": "<i>&#x2032;</i><i>mod</i><i><i>x</i><sup>1</sup></i>"
@@ -30869,10 +30869,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "&#x2032; mod 12"
+          "value": "′ mod 12"
         },
         "latex": {
-          "value": "{&#x2032;} \\mod {12}"
+          "value": "{′} \\mod {12}"
         },
         "html": {
           "value": "<i>&#x2032;</i><i>mod</i><i>12</i>"
@@ -30922,10 +30922,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "&#x2032; mod 12"
+          "value": "′ mod 12"
         },
         "latex": {
-          "value": "{&#x2032;} \\mod {12}"
+          "value": "{′} \\mod {12}"
         },
         "html": {
           "value": "<i>&#x2032;</i><i>mod</i><i>12</i>"
@@ -30973,10 +30973,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "&#x2032; mod x"
+          "value": "′ mod x"
         },
         "latex": {
-          "value": "{&#x2032;} \\mod {x}"
+          "value": "{′} \\mod {x}"
         },
         "html": {
           "value": "<i>&#x2032;</i><i>mod</i><i>x</i>"
@@ -31024,10 +31024,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "&#x2032; mod x"
+          "value": "′ mod x"
         },
         "latex": {
-          "value": "{&#x2032;} \\mod {x}"
+          "value": "{′} \\mod {x}"
         },
         "html": {
           "value": "<i>&#x2032;</i><i>mod</i><i>x</i>"
@@ -31074,10 +31074,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "&#x2032; mod &#x2032;"
+          "value": "′ mod ′"
         },
         "latex": {
-          "value": "{&#x2032;} \\mod {&#x2032;}"
+          "value": "{′} \\mod {′}"
         },
         "html": {
           "value": "<i>&#x2032;</i><i>mod</i><i>&#x2032;</i>"
@@ -31124,10 +31124,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "&#x2032; mod ′"
+          "value": "′ mod ′"
         },
         "latex": {
-          "value": "{&#x2032;} \\mod {′}"
+          "value": "{′} \\mod {′}"
         },
         "html": {
           "value": "<i>&#x2032;</i><i>mod</i><i>′</i>"
@@ -31174,10 +31174,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "&#x2032; mod prime"
+          "value": "′ mod prime"
         },
         "latex": {
-          "value": "{&#x2032;} \\mod {\\prime}"
+          "value": "{′} \\mod {\\prime}"
         },
         "html": {
           "value": "<i>&#x2032;</i><i>mod</i><i>&#x2032;</i>"
@@ -32394,10 +32394,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "′ mod &#x2032;"
+          "value": "′ mod ′"
         },
         "latex": {
-          "value": "{′} \\mod {&#x2032;}"
+          "value": "{′} \\mod {′}"
         },
         "html": {
           "value": "<i>′</i><i>mod</i><i>&#x2032;</i>"
@@ -33714,10 +33714,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "prime mod &#x2032;"
+          "value": "prime mod ′"
         },
         "latex": {
-          "value": "{\\prime} \\mod {&#x2032;}"
+          "value": "{\\prime} \\mod {′}"
         },
         "html": {
           "value": "<i>&#x2032;</i><i>mod</i><i>&#x2032;</i>"
@@ -37869,10 +37869,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log^(&#x2032;)"
+          "value": "log^(′)"
         },
         "latex": {
-          "value": "\\log^{&#x2032;}"
+          "value": "\\log^{′}"
         },
         "html": {
           "value": "<i>log</i><sup>&#x2032;</sup>"
@@ -39104,10 +39104,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log^(&#x2032;)"
+          "value": "log^(′)"
         },
         "latex": {
-          "value": "\\log^{&#x2032;}"
+          "value": "\\log^{′}"
         },
         "html": {
           "value": "<i>log</i><sup>&#x2032;</sup>"
@@ -41937,10 +41937,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log_(x)^(&#x2032;)"
+          "value": "log_(x)^(′)"
         },
         "latex": {
-          "value": "\\log_{x}^{&#x2032;}"
+          "value": "\\log_{x}^{′}"
         },
         "html": {
           "value": "<i>log</i><sub>x</sub><sup>&#x2032;</sup>"
@@ -43311,10 +43311,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log_(1)^(&#x2032;)"
+          "value": "log_(1)^(′)"
         },
         "latex": {
-          "value": "\\log_{1}^{&#x2032;}"
+          "value": "\\log_{1}^{′}"
         },
         "html": {
           "value": "<i>log</i><sub>1</sub><sup>&#x2032;</sup>"
@@ -44649,10 +44649,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log_(\"t\")^(&#x2032;)"
+          "value": "log_(\"t\")^(′)"
         },
         "latex": {
-          "value": "\\log_{\\text{t}}^{&#x2032;}"
+          "value": "\\log_{\\text{t}}^{′}"
         },
         "html": {
           "value": "<i>log</i><sub>t</sub><sup>&#x2032;</sup>"
@@ -45962,10 +45962,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log_()^(&#x2032;)"
+          "value": "log_()^(′)"
         },
         "latex": {
-          "value": "\\log_{ \\left (  \\right ) }^{&#x2032;}"
+          "value": "\\log_{ \\left (  \\right ) }^{′}"
         },
         "html": {
           "value": "<i>log</i><sub><i>none</i></sub><sup>&#x2032;</sup>"
@@ -47651,10 +47651,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log_(x 1)^(&#x2032;)"
+          "value": "log_(x 1)^(′)"
         },
         "latex": {
-          "value": "\\log_{ \\left ( x 1 \\right ) }^{&#x2032;}"
+          "value": "\\log_{ \\left ( x 1 \\right ) }^{′}"
         },
         "html": {
           "value": "<i>log</i><sub>x 1</sub><sup>&#x2032;</sup>"
@@ -49040,10 +49040,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log_()^(&#x2032;)"
+          "value": "log_()^(′)"
         },
         "latex": {
-          "value": "\\log_{ \\left (  \\right ) }^{&#x2032;}"
+          "value": "\\log_{ \\left (  \\right ) }^{′}"
         },
         "html": {
           "value": "<i>log</i><sub></sub><sup>&#x2032;</sup>"
@@ -50964,10 +50964,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log_((x 1))^(&#x2032;)"
+          "value": "log_((x 1))^(′)"
         },
         "latex": {
-          "value": "\\log_{ \\left ( ( x 1 ) \\right ) }^{&#x2032;}"
+          "value": "\\log_{ \\left ( ( x 1 ) \\right ) }^{′}"
         },
         "html": {
           "value": "<i>log</i><sub><i>(</i>x1<i>)</i></sub><sup>&#x2032;</sup>"
@@ -59068,10 +59068,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log_(x_(1))^(&#x2032;)"
+          "value": "log_(x_(1))^(′)"
         },
         "latex": {
-          "value": "\\log_{ \\left ( x_{1} \\right ) }^{&#x2032;}"
+          "value": "\\log_{ \\left ( x_{1} \\right ) }^{′}"
         },
         "html": {
           "value": "<i>log</i><sub><i>x</i><sub>1</sub></sub><sup>&#x2032;</sup>"
@@ -60701,10 +60701,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log_(x^(1))^(&#x2032;)"
+          "value": "log_(x^(1))^(′)"
         },
         "latex": {
-          "value": "\\log_{ \\left ( x^{1} \\right ) }^{&#x2032;}"
+          "value": "\\log_{ \\left ( x^{1} \\right ) }^{′}"
         },
         "html": {
           "value": "<i>log</i><sub><i>x</i><sup>1</sup></sub><sup>&#x2032;</sup>"
@@ -62103,10 +62103,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log_(12)^(&#x2032;)"
+          "value": "log_(12)^(′)"
         },
         "latex": {
-          "value": "\\log_{12}^{&#x2032;}"
+          "value": "\\log_{12}^{′}"
         },
         "html": {
           "value": "<i>log</i><sub>12</sub><sup>&#x2032;</sup>"
@@ -63483,10 +63483,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log_(12)^(&#x2032;)"
+          "value": "log_(12)^(′)"
         },
         "latex": {
-          "value": "\\log_{12}^{&#x2032;}"
+          "value": "\\log_{12}^{′}"
         },
         "html": {
           "value": "<i>log</i><sub>12</sub><sup>&#x2032;</sup>"
@@ -64821,10 +64821,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log_(x)^(&#x2032;)"
+          "value": "log_(x)^(′)"
         },
         "latex": {
-          "value": "\\log_{x}^{&#x2032;}"
+          "value": "\\log_{x}^{′}"
         },
         "html": {
           "value": "<i>log</i><sub>x</sub><sup>&#x2032;</sup>"
@@ -66155,10 +66155,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log_(x)^(&#x2032;)"
+          "value": "log_(x)^(′)"
         },
         "latex": {
-          "value": "\\log_{x}^{&#x2032;}"
+          "value": "\\log_{x}^{′}"
         },
         "html": {
           "value": "<i>log</i><sub>x</sub><sup>&#x2032;</sup>"
@@ -66302,10 +66302,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log_(&#x2032;)"
+          "value": "log_(′)"
         },
         "latex": {
-          "value": "\\log_{&#x2032;}"
+          "value": "\\log_{′}"
         },
         "html": {
           "value": "<i>log</i><sub>&#x2032;</sub>"
@@ -66347,10 +66347,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log_(&#x2032;)"
+          "value": "log_(′)"
         },
         "latex": {
-          "value": "\\log_{&#x2032;}"
+          "value": "\\log_{′}"
         },
         "html": {
           "value": "<i>log</i><sub>&#x2032;</sub>"
@@ -66463,10 +66463,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log_(&#x2032;)^(x)"
+          "value": "log_(′)^(x)"
         },
         "latex": {
-          "value": "\\log_{&#x2032;}^{x}"
+          "value": "\\log_{′}^{x}"
         },
         "html": {
           "value": "<i>log</i><sub>&#x2032;</sub><sup>x</sup>"
@@ -66516,10 +66516,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log_(&#x2032;)^(1)"
+          "value": "log_(′)^(1)"
         },
         "latex": {
-          "value": "\\log_{&#x2032;}^{1}"
+          "value": "\\log_{′}^{1}"
         },
         "html": {
           "value": "<i>log</i><sub>&#x2032;</sub><sup>1</sup>"
@@ -66567,10 +66567,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log_(&#x2032;)^(\"t\")"
+          "value": "log_(′)^(\"t\")"
         },
         "latex": {
-          "value": "\\log_{&#x2032;}^{\\text{t}}"
+          "value": "\\log_{′}^{\\text{t}}"
         },
         "html": {
           "value": "<i>log</i><sub>&#x2032;</sub><sup>t</sup>"
@@ -66617,10 +66617,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log_(&#x2032;)^()"
+          "value": "log_(′)^()"
         },
         "latex": {
-          "value": "\\log_{&#x2032;}^{ \\left (  \\right ) }"
+          "value": "\\log_{′}^{ \\left (  \\right ) }"
         },
         "html": {
           "value": "<i>log</i><sub>&#x2032;</sub><sup><i>none</i></sup>"
@@ -66685,10 +66685,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log_(&#x2032;)^(x 1)"
+          "value": "log_(′)^(x 1)"
         },
         "latex": {
-          "value": "\\log_{&#x2032;}^{ \\left ( x 1 \\right ) }"
+          "value": "\\log_{′}^{ \\left ( x 1 \\right ) }"
         },
         "html": {
           "value": "<i>log</i><sub>&#x2032;</sub><sup>x 1</sup>"
@@ -66737,10 +66737,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log_(&#x2032;)^()"
+          "value": "log_(′)^()"
         },
         "latex": {
-          "value": "\\log_{&#x2032;}^{ \\left (  \\right ) }"
+          "value": "\\log_{′}^{ \\left (  \\right ) }"
         },
         "html": {
           "value": "<i>log</i><sub>&#x2032;</sub><sup></sup>"
@@ -66816,10 +66816,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log_(&#x2032;)^((x 1))"
+          "value": "log_(′)^((x 1))"
         },
         "latex": {
-          "value": "\\log_{&#x2032;}^{ \\left ( ( x 1 ) \\right ) }"
+          "value": "\\log_{′}^{ \\left ( ( x 1 ) \\right ) }"
         },
         "html": {
           "value": "<i>log</i><sub>&#x2032;</sub><sup><i>(</i>x1<i>)</i></sup>"
@@ -67146,10 +67146,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log_(&#x2032;)^(x_(1))"
+          "value": "log_(′)^(x_(1))"
         },
         "latex": {
-          "value": "\\log_{&#x2032;}^{ \\left ( x_{1} \\right ) }"
+          "value": "\\log_{′}^{ \\left ( x_{1} \\right ) }"
         },
         "html": {
           "value": "<i>log</i><sub>&#x2032;</sub><sup><i>x</i><sub>1</sub></sup>"
@@ -67210,10 +67210,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log_(&#x2032;)^(x^(1))"
+          "value": "log_(′)^(x^(1))"
         },
         "latex": {
-          "value": "\\log_{&#x2032;}^{ \\left ( x^{1} \\right ) }"
+          "value": "\\log_{′}^{ \\left ( x^{1} \\right ) }"
         },
         "html": {
           "value": "<i>log</i><sub>&#x2032;</sub><sup><i>x</i><sup>1</sup></sup>"
@@ -67263,10 +67263,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log_(&#x2032;)^(12)"
+          "value": "log_(′)^(12)"
         },
         "latex": {
-          "value": "\\log_{&#x2032;}^{12}"
+          "value": "\\log_{′}^{12}"
         },
         "html": {
           "value": "<i>log</i><sub>&#x2032;</sub><sup>12</sup>"
@@ -67316,10 +67316,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log_(&#x2032;)^(12)"
+          "value": "log_(′)^(12)"
         },
         "latex": {
-          "value": "\\log_{&#x2032;}^{12}"
+          "value": "\\log_{′}^{12}"
         },
         "html": {
           "value": "<i>log</i><sub>&#x2032;</sub><sup>12</sup>"
@@ -67367,10 +67367,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log_(&#x2032;)^(x)"
+          "value": "log_(′)^(x)"
         },
         "latex": {
-          "value": "\\log_{&#x2032;}^{x}"
+          "value": "\\log_{′}^{x}"
         },
         "html": {
           "value": "<i>log</i><sub>&#x2032;</sub><sup>x</sup>"
@@ -67418,10 +67418,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log_(&#x2032;)^(x)"
+          "value": "log_(′)^(x)"
         },
         "latex": {
-          "value": "\\log_{&#x2032;}^{x}"
+          "value": "\\log_{′}^{x}"
         },
         "html": {
           "value": "<i>log</i><sub>&#x2032;</sub><sup>x</sup>"
@@ -67468,10 +67468,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log_(&#x2032;)^(&#x2032;)"
+          "value": "log_(′)^(′)"
         },
         "latex": {
-          "value": "\\log_{&#x2032;}^{&#x2032;}"
+          "value": "\\log_{′}^{′}"
         },
         "html": {
           "value": "<i>log</i><sub>&#x2032;</sub><sup>&#x2032;</sup>"
@@ -67518,10 +67518,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log_(&#x2032;)^(′)"
+          "value": "log_(′)^(′)"
         },
         "latex": {
-          "value": "\\log_{&#x2032;}^{′}"
+          "value": "\\log_{′}^{′}"
         },
         "html": {
           "value": "<i>log</i><sub>&#x2032;</sub><sup>′</sup>"
@@ -67568,10 +67568,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log_(&#x2032;)^(prime)"
+          "value": "log_(′)^(prime)"
         },
         "latex": {
-          "value": "\\log_{&#x2032;}^{\\prime}"
+          "value": "\\log_{′}^{\\prime}"
         },
         "html": {
           "value": "<i>log</i><sub>&#x2032;</sub><sup>&#x2032;</sup>"
@@ -68779,10 +68779,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log_(′)^(&#x2032;)"
+          "value": "log_(′)^(′)"
         },
         "latex": {
-          "value": "\\log_{′}^{&#x2032;}"
+          "value": "\\log_{′}^{′}"
         },
         "html": {
           "value": "<i>log</i><sub>′</sub><sup>&#x2032;</sup>"
@@ -70090,10 +70090,10 @@
       "options": {},
       "writers": {
         "asciimath": {
-          "value": "log_(prime)^(&#x2032;)"
+          "value": "log_(prime)^(′)"
         },
         "latex": {
-          "value": "\\log_{\\prime}^{&#x2032;}"
+          "value": "\\log_{\\prime}^{′}"
         },
         "html": {
           "value": "<i>log</i><sub>&#x2032;</sub><sup>&#x2032;</sup>"
