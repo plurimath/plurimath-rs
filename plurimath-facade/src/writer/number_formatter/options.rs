@@ -1,5 +1,9 @@
 //! `FormatOptions`, `SymbolResolver`, `PrecisionResolver` and locale lookup.
 
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Once;
+
 use super::formatter_locales::LOCALE_NUMBER_CONFIGS;
 use super::locales::LOCALES;
 use super::source::Source;
@@ -17,13 +21,127 @@ pub(crate) fn supported_locale(locale: &RubyValue) -> &'static str {
     "en"
 }
 
-/// `SymbolResolver#rhoella_locale_symbols` / `#locale_symbols`: the locale's
-/// resolved CLDR number config (`formatter_locales.rs`, from the Ruby
-/// engine's export — rhoella's `number_format`, or the hand table where
-/// rhoella has none), projected onto the symbol keys. An unknown locale
+/// `SymbolResolver#locale_symbols` (`symbol_resolver.rb:45`): rhoella first, the
+/// table as the fallback — `rhoella_locale_symbols || LOCALES[locale]`. CLDR 49
+/// through rhoella is the locale-symbol authority (plurimath#641): when a data
+/// directory is attached (`set_cldr_data_dir`, or `RHOELLA_CLDR_DATA`), the
+/// locale's symbols come from `rhoella::number_format`; without one — every
+/// native build until a host attaches it — the generated table answers, as the
+/// gem's `SymbolResolver` falls back.
+pub(super) fn locale_symbols(locale: &str) -> SymbolMap {
+    rhoella_locale_symbols(locale).unwrap_or_else(|| table_locale_symbols(locale))
+}
+
+/// Whether a rhoella data directory is attached for this process: the facade's
+/// `cldr_data_dir` operation, or the `RHOELLA_CLDR_DATA` directory the rhoella
+/// engine itself reads (looked at once). False, the rhoella engine is never
+/// asked, so a runtime without data pays nothing per number.
+static RHOELLA_DATA: AtomicBool = AtomicBool::new(false);
+static RHOELLA_DATA_ENV: Once = Once::new();
+
+/// Points the rhoella engine at a rhoella-cldr data directory (`None` detaches
+/// it), resetting the engine's caches: the host's half of the config path.
+pub(crate) fn set_cldr_data_dir(dir: Option<PathBuf>) {
+    rhoella::cldr_data::set_data_dir(dir.clone());
+    RHOELLA_DATA.store(dir.is_some(), Ordering::Relaxed);
+}
+
+fn rhoella_data_attached() -> bool {
+    RHOELLA_DATA_ENV.call_once(|| {
+        if std::env::var_os("RHOELLA_CLDR_DATA").is_some_and(|value| !value.is_empty()) {
+            RHOELLA_DATA.store(true, Ordering::Relaxed);
+        }
+    });
+    RHOELLA_DATA.load(Ordering::Relaxed)
+}
+
+/// `SymbolResolver#rhoella_locale_symbols` (`symbol_resolver.rb:50`): the rhoella
+/// engine's `number_format` for the locale, projected onto the symbol keys
+/// (`symbols_from_number_format`). `None` without an attached data directory,
+/// when the engine answers `None` for the locale or raises its `CldrError` (no
+/// data, a seal mismatch — the gem rescues it, and `LoadError`, the same way),
+/// and when the record carries no symbols; the table answers then.
+fn rhoella_locale_symbols(locale: &str) -> Option<SymbolMap> {
+    if !rhoella_data_attached() {
+        return None;
+    }
+    let config = rhoella::number_format(locale).ok()??;
+    symbols_from_number_format(&config)
+}
+
+/// `table_keys.filter_map { |key, value| [key, value] if value }.to_h.merge(
+/// grouping_config(config))` over a rhoella `number_format` record: the five
+/// symbol keys under Ruby's truthiness (`nil` and `false` are skipped, an empty
+/// string is a stated symbol and stays), the primary grouping size always (a
+/// stated nil when the pattern groups nothing), the secondary size when the
+/// record states one, and the minimum-grouping rule when `to_i` puts it above
+/// the CLDR default of 1. `None` when the record carries no symbols.
+pub(super) fn symbols_from_number_format(config: &serde_json::Value) -> Option<SymbolMap> {
+    let symbols = config.get("symbols")?.as_object()?;
+    let mut pairs: Vec<(&str, RubyValue)> = Vec::new();
+    for key in ["decimal", "group", "plusSign", "minusSign", "percentSign"] {
+        match symbols.get(key) {
+            Some(serde_json::Value::String(text)) => pairs.push((key, RubyValue::str(text))),
+            Some(serde_json::Value::Number(number)) => {
+                if let Some(integer) = number.as_i64() {
+                    pairs.push((key, RubyValue::Int(integer)));
+                }
+            }
+            // Ruby's nil and false; an object or array is no symbol this
+            // formatter can state.
+            _ => {}
+        }
+    }
+    let grouping = config.get("grouping").and_then(|value| value.as_object());
+    let primary = grouping
+        .and_then(|grouping| grouping.get("primary"))
+        .and_then(serde_json::Value::as_i64);
+    pairs.push((
+        "group_digits",
+        primary.map(RubyValue::Int).unwrap_or(RubyValue::Nil),
+    ));
+    if let Some(secondary) = grouping
+        .and_then(|grouping| grouping.get("secondary"))
+        .and_then(serde_json::Value::as_i64)
+    {
+        pairs.push(("secondary_group_digits", RubyValue::Int(secondary)));
+    }
+    let minimum = match config.get("minimum_grouping_digits") {
+        Some(serde_json::Value::String(text)) => ruby_to_i(text),
+        Some(serde_json::Value::Number(number)) => number.as_i64().unwrap_or(0),
+        _ => 0,
+    };
+    if minimum > 1 {
+        pairs.push(("minimum_grouping_digits", RubyValue::Int(minimum)));
+    }
+    Some(SymbolMap::from_pairs(&pairs))
+}
+
+/// `String#to_i` as `grouping_config` reads the minimum: leading whitespace
+/// skipped, an optional sign, then the leading run of digits; 0 when there is
+/// none.
+fn ruby_to_i(text: &str) -> i64 {
+    let text = text.trim_start();
+    let mut end = 0;
+    for (index, c) in text.char_indices() {
+        if index == 0 && (c == '-' || c == '+') {
+            continue;
+        }
+        if c.is_ascii_digit() {
+            end = index + c.len_utf8();
+            continue;
+        }
+        break;
+    }
+    text[..end].parse().unwrap_or(0)
+}
+
+/// The generated table's answer (`formatter_locales.rs`, from the Ruby engine's
+/// export — rhoella's `number_format` as the gem resolved it, or the hand table
+/// where rhoella has none), projected onto the symbol keys. An unknown locale
 /// falls back to the hand table's markers; `NumberFormatter#supported_locale`
 /// has already mapped it to `en`.
-fn locale_symbols(locale: &str) -> SymbolMap {
+pub(super) fn table_locale_symbols(locale: &str) -> SymbolMap {
     let Some(config) = LOCALE_NUMBER_CONFIGS
         .iter()
         .find(|config| config.locale == locale)

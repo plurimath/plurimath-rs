@@ -39,6 +39,7 @@ mod writers;
 #[path = "number_formatter/tests.rs"]
 mod tests;
 
+pub(crate) use options::set_cldr_data_dir;
 #[allow(unused_imports)]
 pub(crate) use render::{Formatted, FormattedNotation, FormattedNumber, NotationStyle};
 pub(crate) use value::{HashArg, RubyValue, SymbolMap};

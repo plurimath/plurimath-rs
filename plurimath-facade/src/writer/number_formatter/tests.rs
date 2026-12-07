@@ -478,6 +478,12 @@ fn exported_call(case: &serde_json::Value) -> HashArg {
 
 #[test]
 fn replays_the_number_formatter_export() {
+    replay_export_cases();
+}
+
+/// The export's 45 cases through `NumberFormatter`, on whichever locale-symbol
+/// path is attached when it runs.
+fn replay_export_cases() {
     let export: serde_json::Value = serde_json::from_str(EXPORT).expect("the export is JSON");
     let cases = export["cases"].as_array().expect("cases");
     assert_eq!(cases.len(), 45);
@@ -507,4 +513,138 @@ fn replays_the_number_formatter_export() {
             }
         }
     }
+}
+
+/// The locale-symbol authority's data directory is process-wide; the tests
+/// that attach one take turns.
+static CLDR_DATA_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+fn cldr_data_guard() -> std::sync::MutexGuard<'static, ()> {
+    CLDR_DATA_LOCK
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
+#[test]
+fn number_format_record_projects_as_the_gem_reads_it() {
+    use super::options::symbols_from_number_format;
+    use serde_json::json;
+
+    // `table_keys.filter_map { |key, value| [key, value] if value }`: an empty
+    // string is a stated symbol in Ruby and stays; nil and false go.
+    // `grouping_config` states the primary size always (nil here), the
+    // secondary when the record has one, and the minimum-grouping rule when
+    // `to_i` puts it above the CLDR default of 1.
+    let record = json!({
+        "symbols": {"decimal": "", "group": false, "plusSign": "+", "minusSign": null, "percentSign": "%"},
+        "grouping": {"primary": null, "secondary": 2},
+        "minimum_grouping_digits": "2"
+    });
+    assert_eq!(
+        symbols_from_number_format(&record),
+        Some(SymbolMap::from_pairs(&[
+            ("decimal", RubyValue::str("")),
+            ("plusSign", RubyValue::str("+")),
+            ("percentSign", RubyValue::str("%")),
+            ("group_digits", RubyValue::Nil),
+            ("secondary_group_digits", RubyValue::Int(2)),
+            ("minimum_grouping_digits", RubyValue::Int(2)),
+        ]))
+    );
+    // No symbols, no layer: the gem answers nil before it reads the grouping.
+    assert_eq!(
+        symbols_from_number_format(&json!({"grouping": {"primary": 3}})),
+        None
+    );
+    let cldr_default = json!({
+        "symbols": {"decimal": "."},
+        "grouping": {"primary": 3},
+        "minimum_grouping_digits": 1
+    });
+    let symbols = symbols_from_number_format(&cldr_default).unwrap();
+    assert!(!symbols.has("minimum_grouping_digits"));
+    assert_eq!(symbols.get("group_digits"), RubyValue::Int(3));
+}
+
+#[test]
+fn rhoella_path_agrees_with_the_generated_table() {
+    use super::formatter_locales::LOCALE_NUMBER_CONFIGS;
+    use super::options::{locale_symbols, set_cldr_data_dir, table_locale_symbols};
+
+    let _guard = cldr_data_guard();
+    // A host's rhoella-cldr directory: the sealed bake as the data crate
+    // embeds it, materialized so the rhoella engine reads it as it reads any
+    // installed package (it re-verifies every seal itself).
+    let dir = std::env::temp_dir().join(format!(
+        "plurimath-facade-rhoella-cldr-{}",
+        std::process::id()
+    ));
+    // The manifest is the seal itself, not an artifact: the engine reads it first.
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join("manifest.json"), rhoella_cldr::MANIFEST_BYTES).unwrap();
+    for name in rhoella_cldr::artifact_names() {
+        let path = dir.join(name);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, rhoella_cldr::artifact_bytes(name).unwrap()).unwrap();
+    }
+    rhoella_cldr::verify().unwrap();
+    set_cldr_data_dir(Some(dir.clone()));
+
+    // The table is the Ruby engine's resolution through rhoella: the rhoella
+    // engine reading the same bake must agree with it on every locale, or the
+    // table is stale against its own authority.
+    let locales: Vec<&str> = LOCALE_NUMBER_CONFIGS
+        .iter()
+        .map(|config| config.locale)
+        .collect();
+    assert_eq!(locales.len(), 96);
+    for locale in &locales {
+        let answered = rhoella::number_format(locale);
+        assert!(
+            matches!(answered, Ok(Some(_))),
+            "{locale}: rhoella answered {answered:?}"
+        );
+        let rhoella_symbols = locale_symbols(locale);
+        assert!(
+            ruby_hash_eq(&rhoella_symbols, &table_locale_symbols(locale)),
+            "{locale}: {rhoella_symbols:?}"
+        );
+    }
+    replay_export_cases();
+
+    set_cldr_data_dir(None);
+    let _ = std::fs::remove_dir_all(&dir);
+    assert!(ruby_hash_eq(
+        &locale_symbols("en"),
+        &table_locale_symbols("en")
+    ));
+}
+
+/// Ruby's `Hash#==`: order-insensitive. The gem's own two paths order their
+/// keys differently (`rhoella_locale_symbols` projects `table_keys` and merges
+/// the grouping after; the hand table keeps its own order), as this port's do.
+fn ruby_hash_eq(left: &SymbolMap, right: &SymbolMap) -> bool {
+    let sorted = |map: &SymbolMap| {
+        let mut pairs = map.0.clone();
+        pairs.sort_by(|a, b| a.0.cmp(&b.0));
+        pairs
+    };
+    sorted(left) == sorted(right)
+}
+
+#[test]
+fn cldr_data_dir_operation_states_the_directory_and_refuses_other_values() {
+    let _guard = cldr_data_guard();
+    let attached = crate::request_json(br#"{"op":"cldr_data_dir","path":"/nowhere"}"#);
+    assert_eq!(attached["ok"], true);
+    assert_eq!(attached["cldr_data_dir"], "/nowhere");
+    let detached = crate::request_json(br#"{"op":"cldr_data_dir","path":null}"#);
+    assert_eq!(detached["ok"], true);
+    assert!(detached["cldr_data_dir"].is_null());
+    let refused = crate::request_json(br#"{"op":"cldr_data_dir","path":123}"#);
+    assert_eq!(refused["ok"], false);
+    assert_eq!(
+        refused["error"]["message"],
+        "cldr_data_dir: path must be a string or null"
+    );
 }

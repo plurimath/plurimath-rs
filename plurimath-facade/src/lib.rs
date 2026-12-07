@@ -13,6 +13,7 @@ pub mod units_parse;
 pub mod writer;
 pub mod xml_parse;
 use serde_json::{json, Value};
+use std::path::PathBuf;
 /// Parse a formula into the common model with the source's default options.
 ///
 /// Format names and structured errors match [`request`], including the
@@ -147,6 +148,22 @@ fn request_inner(v: &Value) -> Value {
             "source_model" => {
                 source_values::document_model(&v["model"])?;
                 Ok(json!({"model":v["model"]}))
+            }
+            // The host's half of the locale-symbol authority: point the rhoella
+            // engine at a rhoella-cldr data directory, or detach it with null.
+            "cldr_data_dir" => {
+                let dir = match v.get("path").filter(|value| !value.is_null()) {
+                    None => None,
+                    Some(Value::String(path)) => Some(PathBuf::from(path)),
+                    Some(_) => {
+                        return Err(format!(
+                            "formatter_error_json:{}",
+                            json!({"code":"invalid_request","message":"cldr_data_dir: path must be a string or null"})
+                        ))
+                    }
+                };
+                writer::set_cldr_data_dir(dir.clone());
+                Ok(json!({"cldr_data_dir": dir}))
             }
             _ => Err(format!("unported promised facade operation {op}")),
         }

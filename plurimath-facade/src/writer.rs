@@ -33,6 +33,8 @@ mod underline;
 mod unitsml_xml;
 use crate::model::Model;
 use serde_json::Value;
+
+pub(crate) use number_formatter::set_cldr_data_dir;
 #[derive(Clone, Debug)]
 enum Xml {
     El(String, Vec<(String, String)>, Vec<Xml>),

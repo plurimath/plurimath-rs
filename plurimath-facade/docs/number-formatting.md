@@ -20,6 +20,16 @@ Canonical option values currently support null, booleans, strings, and integers 
 
 Formatter construction errors retain their source class. Number-rendering errors follow Formula's `wrap_render_error` and return `Plurimath::Math::ParseError` with a structured underlying cause. Direct Number rendering retains the underlying source class.
 
+## Locale symbols: rhoella first, the table as the fallback
+
+The locale's number symbols follow the gem's `SymbolResolver#locale_symbols` — rhoella's `number_format` first, the table as the fallback (plurimath#649: Plurimath MUST USE RHOELLA). The native resolver keeps that law. With a rhoella-cldr data directory attached, each locale's `decimal`, `group`, `plusSign`, `minusSign` and `percentSign`, and the grouping its decimal pattern states, come from `rhoella::number_format`, read as the gem reads the record (`nil` and `false` skipped, the primary size always stated, the secondary size and the minimum-grouping rule when present). Without one, the generated table answers — `formatter_locales.rs`, the Ruby engine's own resolution through rhoella, taken from the number-formatter export — as every native build does until a host attaches the data.
+
+```json
+{"op":"cldr_data_dir","path":"/path/to/rhoella-cldr/data"}
+```
+
+points the engine at a data directory for the process; artifacts are read lazily and each is verified against the package's seal on first read. `{"op":"cldr_data_dir","path":null}` detaches it, and a path that is not a string is an `invalid_request`. The `RHOELLA_CLDR_DATA` environment variable is honoured as well. With the directory attached, all 96 supported locales resolve to the symbols the generated table records; the agreement test and the export replay run through the rhoella path.
+
 Reference: Ruby `0a1df68a5903d43da13b1e1ef85b6c0523feb1b4`, the 27 formatter/Number/Formula/configuration source files. `fixtures/formatter/ruby-standard66.json` freezes all 396 raw writer outputs. Composite/error fixtures are independent source observations. Comparisons do not normalize XML, entities, or whitespace.
 
 Typed source models may use the same explicit formatter context. The top-level
