@@ -169,9 +169,11 @@ pub(super) fn text_writer(m: &Model, f: &str) -> Result<String, String> {
             _ => unreachable!(),
         });
     }
+    // LaTeX and AsciiMath take the characters, not the entity references a
+    // markup reader kept (plurimath#683).
     match f {
-        "asciimath" => Ok(format!("\"{}\"", tokens(&string(v)?, f))),
-        "latex" => Ok(format!("\\text{{{}}}", tokens(&string(v)?, f))),
+        "asciimath" => Ok(format!("\"{}\"", tokens(&decode(&string(v)?)?, f))),
+        "latex" => Ok(format!("\\text{{{}}}", tokens(&decode(&string(v)?)?, f))),
         "html" => Ok(tokens(&string(v)?, f)),
         "unicodemath" => {
             if !present(v) {

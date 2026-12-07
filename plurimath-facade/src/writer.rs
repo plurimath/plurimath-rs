@@ -161,18 +161,22 @@ fn value_text(v: &Value) -> Result<String, String> {
 fn symbol(m: &Model, f: &str) -> Result<String, String> {
     if m.kind() == "Symbol" {
         let value = value_text(m.field("value"))?;
+        // The markup readers keep a token's text as entity references; a
+        // text notation takes the characters (plurimath#683).
         if f == "latex" {
             return Ok(match value.as_str() {
                 "{:" | ":}" => String::new(),
                 "{" | "}" | "_" => format!("\\{value}"),
                 "if" => "\\operatorname{if}".into(),
-                _ => value,
+                _ => text_content::decode(&value)?,
             });
         }
         if f == "unicodemath" {
             if let Some(value) = fences::symbol_unicode(&m.value())? {
                 return Ok(value);
             }
+        } else if f == "asciimath" {
+            return text_content::decode(&value);
         }
         return Ok(value);
     }
