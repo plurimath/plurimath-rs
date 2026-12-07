@@ -29,8 +29,23 @@ unitsdb-rs = { git = "https://github.com/unitsml/unitsdb-rs", rev = "969a131b899
 
 parsanol = "1.5.9"
 
+# The locale-symbol authority (plurimath#649 — Plurimath MUST USE RHOELLA):
+# `rhoella::number_format` is the CLDR config path once the host attaches the
+# data (`cldr_data::set_data_dir`, or the `RHOELLA_CLDR_DATA` directory); the
+# generated table is the fallback, as the gem's `SymbolResolver` falls back.
+rhoella = "0.3"
+
 # The direct Moxml dependency disables standalone WASM exports so the older
 # stage SDK Moxml remains the only copy exporting its wasm-bindgen face.
 # TEMPORARY: mml-rs#4 and omml-rs#7 (includes #5); both use lutaml-rs#10.
 mml = { package = "mml-rs", git = "https://github.com/plurimath/mml-rs", rev = "890b13ae4d486d67d5d56a8502bbb4502540aed0", optional = true }
 omml = { package = "omml-rs", git = "https://github.com/plurimath/omml-rs", rev = "fb475290b6657d4a53fbf9dbf86f19902c744035", optional = true }
+
+# The sealed CLDR data, embedded at compile time. The agreement test between
+# the rhoella path and the generated table materializes it into a directory and
+# points the rhoella engine at it, as a host does at runtime; never a build
+# dependency of the library itself. Unix-only until rhoella/rhoella-cldr#10
+# lands: the crate's build script writes Windows path separators inside string
+# literals, so it does not compile there, and the test is gated the same way.
+[target.'cfg(not(windows))'.dev-dependencies]
+rhoella-cldr = "0.2"
