@@ -566,6 +566,8 @@ fn number_format_record_projects_as_the_gem_reads_it() {
     assert_eq!(symbols.get("group_digits"), RubyValue::Int(3));
 }
 
+// The data crate is a dev-dependency outside Windows only (rhoella/rhoella-cldr#10).
+#[cfg(not(windows))]
 #[test]
 fn rhoella_path_agrees_with_the_generated_table() {
     use super::formatter_locales::LOCALE_NUMBER_CONFIGS;
