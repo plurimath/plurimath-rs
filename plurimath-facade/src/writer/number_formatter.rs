@@ -50,6 +50,42 @@ use authority::authority_options;
 use options::{resolve_symbols, supported_locale, FormatOptions};
 use source::Source;
 
+/// The options that decide which digits a number renders with
+/// (`FormatOptions::DIGIT_AFFECTING_KEYS`): the digit budgets, the padding,
+/// the base and the notation. An exact rendering applies none of them,
+/// whichever layer they come from.
+const DIGIT_AFFECTING_KEYS: [&str; 11] = [
+    "base",
+    "base_postfix",
+    "base_prefix",
+    "digit_count",
+    "hex_capital",
+    "notation",
+    "padding",
+    "padding_digits",
+    "padding_group_digits",
+    "precision",
+    "significant",
+];
+
+/// The raw text's exponent suffix (`[eE][+-]?\d+\z`), kept verbatim by the
+/// exact rendering.
+fn exponent_suffix(raw: &str) -> &str {
+    let bytes = raw.as_bytes();
+    let mut at = bytes.len();
+    while at > 0 && bytes[at - 1].is_ascii_digit() {
+        at -= 1;
+    }
+    if at > 0 && at < bytes.len() && (bytes[at - 1] == b'+' || bytes[at - 1] == b'-') {
+        at -= 1;
+    }
+    if at > 0 && (bytes[at - 1] == b'e' || bytes[at - 1] == b'E') {
+        &raw[at - 1..]
+    } else {
+        ""
+    }
+}
+
 /// Rust-side guard on digit expansion (exponent shift, padding, precision).
 /// Ruby has no such cap; exceeding it is a documented native refusal
 /// (`FormatterError::ResourceLimit`), never a silently different answer.
@@ -360,6 +396,57 @@ impl NumberFormatter {
         format: &HashArg,
     ) -> Result<String, FormatterError> {
         Ok(self.formatted_number(number, format)?.to_string())
+    }
+
+    /// `NumberFormatter#exact_number` (`number_formatter.rb`, plurimath#694):
+    /// a number whose digits are a statement, an uncertainty payload —
+    /// rendered as typed, through the symbol layers only. The full merged set
+    /// is validated as in every call, then the digit decisions are dropped
+    /// (`FormatOptions#symbols_only`): what is left groups, marks and signs
+    /// the mantissa's own digit strings, with the exponent suffix kept
+    /// verbatim. A `decimal` of `nil` is refused, as in the gem: without its
+    /// marker `1.230` reads as `1230`.
+    pub(crate) fn exact_number(
+        &self,
+        number: &str,
+        format: &HashArg,
+    ) -> Result<String, FormatterError> {
+        let (inline, named) = self.resolved_format(format)?;
+        let source = Source::new(number, &RubyValue::Int(10))?;
+        let symbols = self.symbols_for(named.as_deref(), &inline)?;
+        let options = FormatOptions::new(&source, symbols.clone(), &self.precision)?;
+        if matches!(options.decimal()?, RubyValue::Nil) {
+            return Err(FormatterError::Configuration {
+                kind: ConfigErrorKind::InvalidFormatterOption,
+                option: Some("decimal".into()),
+                value: Some(RubyValue::Nil.inspect()),
+                supported: Some(
+                    "a String; without its decimal marker the number reads as another number"
+                        .into(),
+                ),
+            });
+        }
+        let mut symbol_only = symbols;
+        for key in DIGIT_AFFECTING_KEYS {
+            symbol_only.0.retain(|(name, _)| name != key);
+        }
+        let exact_options = FormatOptions::new(&source, symbol_only, &RubyValue::Nil)?;
+        let base_notation = render::BaseNotation::from_options(&exact_options)?;
+        let integer_format = transforms::IntegerFormat::new(&exact_options, base_notation.base)?;
+        let fraction_format = transforms::FractionFormat::new(&exact_options, base_notation.base)?;
+        let formatted = render::FormattedNumber {
+            sign: source.sign,
+            integer_part: integer_format.format_groups(&source.integer_digits)?,
+            fraction_part: if source.fraction_digits.is_empty() {
+                String::new()
+            } else {
+                fraction_format.format_groups(&source.fraction_digits)
+            },
+            decimal_separator: exact_options.decimal()?.to_s(),
+            base_notation,
+            number_sign: exact_options.number_sign()?,
+        };
+        Ok(format!("{formatted}{}", exponent_suffix(&source.raw)))
     }
 
     /// `Number#format_value_with_options` + `NumberFormatter#format_number`:

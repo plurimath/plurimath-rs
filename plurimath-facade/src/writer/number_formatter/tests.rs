@@ -481,21 +481,103 @@ fn replays_the_number_formatter_export() {
     replay_export_cases();
 }
 
-/// The export's 45 cases through `NumberFormatter`, on whichever locale-symbol
-/// path is attached when it runs.
+/// `exact_number`'s own contract (plurimath#694), measured on plurimath
+/// 0.12.13: the digits as given — the pipeline would fold `007` to `7` —
+/// with no digit budget applied, from the call or from an authority's named
+/// format, while the symbol layers still apply.
+#[test]
+fn exact_number_keeps_the_digits_as_given() {
+    let formatter = NumberFormatter::new(&base_profile(RubyValue::Nil)).expect("formatter");
+    assert_eq!(
+        formatter
+            .exact_number("1.230", &HashArg::Nil)
+            .expect("exact"),
+        "1.230"
+    );
+    assert_eq!(
+        formatter
+            .exact_number("007.500", &HashArg::Nil)
+            .expect("exact"),
+        "007.500"
+    );
+    assert_eq!(
+        formatter.exact_number("1.", &HashArg::Nil).expect("exact"),
+        "1"
+    );
+
+    let mut budget = SymbolMap::new();
+    budget.set("significant", RubyValue::Int(1));
+    assert_eq!(
+        formatter
+            .exact_number("1.230", &HashArg::Hash(budget))
+            .expect("exact"),
+        "1.230"
+    );
+
+    // the exponent suffix is kept verbatim
+    assert_eq!(
+        formatter
+            .exact_number("1.23E-5", &HashArg::Nil)
+            .expect("exact"),
+        "1.23E-5"
+    );
+}
+
+/// An authority format that carries a digit budget (`iso-2533`'s `iso-5`):
+/// `localized_number` renders `1.230` as `1,230 0 +0`, the exact rendering as
+/// `1,230` — the authority's comma decimal and space grouping, digits as
+/// given. A `decimal` of `nil` is refused with the gem's wording.
+#[test]
+fn exact_number_ignores_the_authority_budget_but_keeps_its_symbols() {
+    let profile = FormatterProfile::Base {
+        locale: RubyValue::str("en"),
+        localize_number: RubyValue::Nil,
+        localizer_symbols: HashArg::empty(),
+        authority: RubyValue::str("iso-2533"),
+        format: RubyValue::str("iso-5"),
+        precision: RubyValue::Nil,
+    };
+    let formatter = NumberFormatter::new(&profile).expect("formatter");
+    assert_eq!(
+        formatter
+            .exact_number("1.230", &HashArg::Nil)
+            .expect("exact"),
+        "1,230"
+    );
+
+    let mut nil_decimal = SymbolMap::new();
+    nil_decimal.set("decimal", RubyValue::Nil);
+    let error = formatter
+        .exact_number("1.230", &HashArg::Hash(nil_decimal))
+        .expect_err("a nil decimal is refused");
+    assert_eq!(
+        error.configuration_message().expect("configuration"),
+        "invalid value nil for formatter option :decimal (expected a String; \
+         without its decimal marker the number reads as another number)"
+    );
+}
+
+/// The export's 66 cases through `NumberFormatter`, on whichever locale-symbol
+/// path is attached when it runs. The `exact` profile answers through
+/// `exact_number` (plurimath#694).
 fn replay_export_cases() {
     let export: serde_json::Value = serde_json::from_str(EXPORT).expect("the export is JSON");
     let cases = export["cases"].as_array().expect("cases");
-    assert_eq!(cases.len(), 45);
+    assert_eq!(cases.len(), 66);
     let refusals = cases.iter().filter(|case| !case["error"].is_null()).count();
-    assert_eq!(refusals, 4);
+    assert_eq!(refusals, 5);
     for case in cases {
         let id = case["id"].as_str().expect("id");
         let input = case["input"].as_str().expect("input");
         let profile = exported_profile(case);
         let call = exported_call(case);
-        let result = NumberFormatter::new(&profile)
-            .and_then(|formatter| formatter.localized_number(input, &call));
+        let result = NumberFormatter::new(&profile).and_then(|formatter| {
+            if case["profile"] == "exact" {
+                formatter.exact_number(input, &call)
+            } else {
+                formatter.localized_number(input, &call)
+            }
+        });
         if let Some(expected) = case.get("expected").and_then(|value| value.as_str()) {
             assert_eq!(result.as_deref(), Ok(expected), "case {id}");
             continue;
