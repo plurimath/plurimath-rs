@@ -307,9 +307,28 @@
     "format": "latex",
     "text": "\\dfrac{}{x}"
    },
-   "outcome": "error",
-   "parse_error": {
-    "class": "Plurimath::Math::ParseError"
+   "outcome": "model",
+   "parsed_model": {
+    "class": "Math::Formula",
+    "fields": {
+     "displaystyle": true,
+     "left_right_wrapper": true,
+     "value": [
+      {
+       "class": "Math::Function::Frac",
+       "fields": {
+        "parameter_one": null,
+        "parameter_two": {
+         "class": "Math::Symbols::Symbol",
+         "fields": {
+          "value": "x"
+         }
+        }
+       }
+      }
+     ],
+     "input_string": "\\dfrac{}{x}"
+    }
    }
   },
   {
@@ -317,9 +336,28 @@
     "format": "latex",
     "text": "\\tfrac{x}{}"
    },
-   "outcome": "error",
-   "parse_error": {
-    "class": "Plurimath::Math::ParseError"
+   "outcome": "model",
+   "parsed_model": {
+    "class": "Math::Formula",
+    "fields": {
+     "displaystyle": true,
+     "left_right_wrapper": true,
+     "value": [
+      {
+       "class": "Math::Function::Frac",
+       "fields": {
+        "parameter_one": {
+         "class": "Math::Symbols::Symbol",
+         "fields": {
+          "value": "x"
+         }
+        },
+        "parameter_two": null
+       }
+      }
+     ],
+     "input_string": "\\tfrac{x}{}"
+    }
    }
   },
   {
@@ -887,14 +925,14 @@
   {
    "input": {
     "format": "unicodemath",
-    "text": "∐_d^d▒d"
+    "text": "\u2210_d^d\u2592d"
    },
    "outcome": "model",
    "parsed_model": {
     "class": "Math::Formula",
     "fields": {
      "displaystyle": true,
-     "input_string": "∐_d^d▒d",
+     "input_string": "\u2210_d^d\u2592d",
      "left_right_wrapper": true,
      "value": [
       {
@@ -1306,14 +1344,14 @@
   {
    "input": {
     "format": "unicodemath",
-    "text": "■(&)"
+    "text": "\u25a0(&)"
    },
    "outcome": "model",
    "parsed_model": {
     "class": "Math::Formula",
     "fields": {
      "displaystyle": true,
-     "input_string": "■(&)",
+     "input_string": "\u25a0(&)",
      "left_right_wrapper": true,
      "value": [
       {
@@ -1347,14 +1385,14 @@
   {
    "input": {
     "format": "unicodemath",
-    "text": "■(&@&)"
+    "text": "\u25a0(&@&)"
    },
    "outcome": "model",
    "parsed_model": {
     "class": "Math::Formula",
     "fields": {
      "displaystyle": true,
-     "input_string": "■(&@&)",
+     "input_string": "\u25a0(&@&)",
      "left_right_wrapper": true,
      "value": [
       {
@@ -1402,14 +1440,14 @@
   {
    "input": {
     "format": "unicodemath",
-    "text": "■(a&)"
+    "text": "\u25a0(a&)"
    },
    "outcome": "model",
    "parsed_model": {
     "class": "Math::Formula",
     "fields": {
      "displaystyle": true,
-     "input_string": "■(a&)",
+     "input_string": "\u25a0(a&)",
      "left_right_wrapper": true,
      "value": [
       {
@@ -1450,14 +1488,14 @@
   {
    "input": {
     "format": "unicodemath",
-    "text": "■(&b)"
+    "text": "\u25a0(&b)"
    },
    "outcome": "model",
    "parsed_model": {
     "class": "Math::Formula",
     "fields": {
      "displaystyle": true,
-     "input_string": "■(&b)",
+     "input_string": "\u25a0(&b)",
      "left_right_wrapper": true,
      "value": [
       {
@@ -1505,14 +1543,14 @@
   {
    "input": {
     "format": "unicodemath",
-    "text": "■(&&)"
+    "text": "\u25a0(&&)"
    },
    "outcome": "model",
    "parsed_model": {
     "class": "Math::Formula",
     "fields": {
      "displaystyle": true,
-     "input_string": "■(&&)",
+     "input_string": "\u25a0(&&)",
      "left_right_wrapper": true,
      "value": [
       {
@@ -1553,14 +1591,14 @@
   {
    "input": {
     "format": "unicodemath",
-    "text": "■(a&b)"
+    "text": "\u25a0(a&b)"
    },
    "outcome": "model",
    "parsed_model": {
     "class": "Math::Formula",
     "fields": {
      "displaystyle": true,
-     "input_string": "■(a&b)",
+     "input_string": "\u25a0(a&b)",
      "left_right_wrapper": true,
      "value": [
       {
@@ -1615,14 +1653,14 @@
   {
    "input": {
     "format": "unicodemath",
-    "text": "■(&@a&b)"
+    "text": "\u25a0(&@a&b)"
    },
    "outcome": "model",
    "parsed_model": {
     "class": "Math::Formula",
     "fields": {
      "displaystyle": true,
-     "input_string": "■(&@a&b)",
+     "input_string": "\u25a0(&@a&b)",
      "left_right_wrapper": true,
      "value": [
       {
@@ -3020,9 +3058,39 @@
     "format": "latex",
     "text": "\\frac12"
    },
-   "outcome": "error",
-   "parse_error": {
-    "class": "Plurimath::Math::ParseError"
+   "outcome": "model",
+   "parsed_model": {
+    "class": "Math::Formula",
+    "fields": {
+     "displaystyle": true,
+     "left_right_wrapper": true,
+     "value": [
+      {
+       "class": "Math::Function::Frac",
+       "fields": {
+        "parameter_one": {
+         "class": "Math::Number",
+         "fields": {
+          "base": null,
+          "mini_sub_sized": false,
+          "mini_sup_sized": false,
+          "value": "1"
+         }
+        },
+        "parameter_two": {
+         "class": "Math::Number",
+         "fields": {
+          "base": null,
+          "mini_sub_sized": false,
+          "mini_sup_sized": false,
+          "value": "2"
+         }
+        }
+       }
+      }
+     ],
+     "input_string": "\\frac12"
+    }
    }
   },
   {

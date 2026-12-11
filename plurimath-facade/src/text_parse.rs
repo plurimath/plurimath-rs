@@ -484,10 +484,24 @@ fn tx(format: &str, v: &Value, depth: usize) -> Result<Vec<Value>, Value> {
             "mathsf" => "SansSerif",
             "mathtt" => "Monospace",
             "mathit" => "Italic",
+            // The stage fonts the mapper resolves through the closest style;
+            // an unknown name stays the generic FontStyle (parameter_two
+            // carries it), as the mapper's fallback does.
+            "texttt" => "Monospace",
+            "textsf" => "SansSerif",
+            "textnormal" | "textmd" | "textup" => "Normal",
+            "textsl" | "it" | "sl" => "Italic",
+            "textsc" | "sc" | "mathscr" => "Script",
+            "mathnormal" => "Italic",
+            "boldsymbol" => "BoldItalic",
+            "mathsfit" => "SansSerifItalic",
+            "tt" => "Monospace",
+            "sf" => "SansSerif",
             _ => {
-                return Err(incomplete(format!(
-                    "unported source font constructor {font}"
-                )))
+                return Ok(vec![node(
+                    "Math::Function::FontStyle",
+                    json!({"parameter_one":one(tx(format, &m["intermediate_exp"],depth+1)?),"parameter_two":font}),
+                )]);
             }
         };
         return Ok(vec![node(
@@ -507,15 +521,21 @@ fn tx(format: &str, v: &Value, depth: usize) -> Result<Vec<Value>, Value> {
         )]);
     }
     if let Some(name) = m.get("binary").and_then(Value::as_str) {
+        // \fcolorbox{border}{background}{body}: the background color is
+        // matched uncaptured and the model's symbol capture picks it up; it
+        // has no Plurimath model, so the port drops it like the mapper does.
         if m.keys()
-            .any(|key| !["binary", "first_value", "second_value"].contains(&key.as_str()))
+            .any(|key| {
+                !["binary", "first_value", "second_value", "symbol"].contains(&key.as_str())
+            })
         {
             return Err(incomplete("unported additional source capture fields"));
         }
         let class = match name {
             "frac" => "Frac",
-            "color" => "Color",
-            "mod" | "bmod" | "pmod" => "Mod",
+            "dfrac" | "tfrac" => "Frac",
+            "color" | "textcolor" | "colorbox" | "fcolorbox" => "Color",
+            "mod" | "bmod" | "pmod" | "pod" => "Mod",
             "overset" => "Overset",
             "underset" => "Underset",
             "stackrel" => "Stackrel",
