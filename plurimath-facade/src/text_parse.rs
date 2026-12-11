@@ -525,9 +525,7 @@ fn tx(format: &str, v: &Value, depth: usize) -> Result<Vec<Value>, Value> {
         // matched uncaptured and the model's symbol capture picks it up; it
         // has no Plurimath model, so the port drops it like the mapper does.
         if m.keys()
-            .any(|key| {
-                !["binary", "first_value", "second_value", "symbol"].contains(&key.as_str())
-            })
+            .any(|key| !["binary", "first_value", "second_value", "symbol"].contains(&key.as_str()))
         {
             return Err(incomplete("unported additional source capture fields"));
         }
