@@ -453,7 +453,7 @@ dependencies = [
 [[package]]
 name = "latexmath"
 version = "0.1.0"
-source = "git+https://github.com/plurimath/latexmath-rs?rev=2c2701d935b6425f7fe30906bda9931c528f1a01#2c2701d935b6425f7fe30906bda9931c528f1a01"
+source = "git+https://github.com/plurimath/latexmath-rs?rev=09ebab5baadf6685643256ef573f6c981c540100#09ebab5baadf6685643256ef573f6c981c540100"
 dependencies = [
  "parsanol",
  "serde_json",
