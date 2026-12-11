@@ -19,7 +19,7 @@ regex = "1"
 # PMA (dialect P) typed model: amath-rs main on parsanol 1.5.9 (crates.io).
 amath = { package = "plurimath-amath", git = "https://github.com/plurimath/amath-rs", rev = "ae9de7e482f7db12efedec4d7ff107fefc88d987", features = ["models"] }
 serde_json = { version = "=1.0.140", features = ["arbitrary_precision", "preserve_order", "unbounded_depth", "raw_value"] }
-latexmath = { git = "https://github.com/plurimath/latexmath-rs", rev = "b8f0a173b330101b3e1f405907592bbd3ad15ee5" }
+latexmath = { git = "https://github.com/plurimath/latexmath-rs", rev = "2c2701d935b6425f7fe30906bda9931c528f1a01" }
 # umath-rs main on parsanol 1.5.9: replays all 747 unicode gen-5 raw-tree rows against Ruby.
 umath = { package = "plurimath-umath", git = "https://github.com/plurimath/umath-rs", rev = "72969db0e4b056e6a35301bd0d11d728d683cb4c" }
 moxml = { git = "https://github.com/lutaml/moxml-rs", rev = "4e9c1b2869f95b3c5174d52a84ab8c172e78ceb5", default-features = false }
