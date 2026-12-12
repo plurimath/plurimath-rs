@@ -626,8 +626,12 @@ fn tx(format: &str, v: &Value, depth: usize) -> Result<Vec<Value>, Value> {
         }
         let first = operand("first_value", "missing first binary operand")?;
         // `\color{}` captures its colour as an empty symbol list that no source
-        // rule builds, so the source model keeps an unbuilt capture Hash.
-        if name == "color" && first.is_null() {
+        // rule builds, so the source model keeps an unbuilt capture Hash (the
+        // round-2 grammar delivers the emptiness as an empty-string symbol).
+        if name == "color"
+            && (first.is_null()
+                || (first["class"] == "Math::Symbols::Symbol" && first["fields"]["value"] == ""))
+        {
             return Err(incomplete("unported source empty colour capture"));
         }
         let second = operand("second_value", "missing second binary operand")?;
