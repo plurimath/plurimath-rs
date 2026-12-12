@@ -67,6 +67,13 @@ fn environment(name: &str) -> Option<(&'static str, Option<&'static str>, Option
         "vmatrix" => ("Vmatrix", Some("|"), Some("|")),
         "Vmatrix" => ("Vmatrix", Some("\\Vert"), Some("]")),
         "cases" => ("Cases", Some("{"), Some(":}")),
+        // The stage environments with no class of their own read through
+        // the closest one (ENVIRONMENT_CLASSES in the Ruby mapper).
+        "aligned" | "alignedat" => ("Align", None, None),
+        "gather" | "gathered" | "equation" | "smallmatrix" | "subarray" | "CD" => {
+            ("Matrix", None, None)
+        }
+        "rcases" => ("Cases", None, None),
         _ => return None,
     })
 }
@@ -208,8 +215,18 @@ pub(super) fn parse(m: &Map<String, Value>, depth: usize) -> Result<Vec<Value>, 
             }
         }
     }
-    if rows.iter().flatten().any(Option::is_none) {
-        return Err(incomplete("unported sparse table separator row"));
+    // A separator row behind a row break leaves the row without cells
+    // (`\\[1ex] \hline \hdashline`): the missing cells pad as empty Tds,
+    // the way the Ruby table build pads a short row.
+    for row in rows.iter_mut() {
+        for slot in row.iter_mut() {
+            if slot.is_none() {
+                *slot = Some(node(
+                    "Math::Function::Td",
+                    json!({"parameter_one":[],"parameter_two":null}),
+                ));
+            }
+        }
     }
     let rows: Vec<Value> = rows
         .into_iter()

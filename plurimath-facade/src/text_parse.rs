@@ -73,25 +73,40 @@ fn fenced(left: Value, body: Vec<Value>, right: Value) -> Value {
     )
 }
 fn unary(name: &str, arg: Value) -> Result<Value, Value> {
+    // The arrow and brace accents read as the accent set over/under the
+    // body, with Plurimath building the glyph itself (SET_ACCENTS).
+    if let Some(set) = set_accent(name, arg.clone()) {
+        return set;
+    }
     let class = match name {
         "sqrt" => "Math::Function::Sqrt",
         "cancel" => "Math::Function::Cancel",
-        "phantom" => "Math::Function::Phantom",
+        "bcancel" | "xcancel" => "Math::Function::Cancel",
+        "phantom" | "vphantom" | "hphantom" => "Math::Function::Phantom",
         "hom" => "Math::Function::Hom",
-        "hat" => "Math::Function::Hat",
+        "hat" | "widehat" => "Math::Function::Hat",
         "vec" => "Math::Function::Vec",
         "bar" | "overline" => "Math::Function::Bar",
         "underbrace" => "Math::Function::Ubrace",
+        "overbrace" => "Math::Function::Obrace",
+        "boxed" => "Math::Function::Box",
+        "deg" => "Math::Function::Deg",
         "det" => "Math::Function::Det",
         "max" => "Math::Function::Max",
         "gcd" => "Math::Function::Gcd",
         "dot" => "Math::Function::Dot",
         "ddot" => "Math::Function::Ddot",
-        "tilde" => "Math::Function::Tilde",
+        "tilde" | "widetilde" => "Math::Function::Tilde",
         "sin" => "Math::Function::Sin",
         "cos" => "Math::Function::Cos",
         "tan" => "Math::Function::Tan",
         "ln" => "Math::Function::Ln",
+        "sinh" => "Math::Function::Sinh",
+        "cosh" => "Math::Function::Cosh",
+        "tanh" => "Math::Function::Tanh",
+        "coth" => "Math::Function::Coth",
+        "limsup" => "Math::Function::Limsup",
+        "liminf" => "Math::Function::Liminf",
 
         _ => {
             return Err(incomplete(format!(
@@ -102,19 +117,47 @@ fn unary(name: &str, arg: Value) -> Result<Value, Value> {
     let mut fields = json!({"parameter_one":arg});
     if [
         "hat",
+        "widehat",
         "vec",
         "bar",
         "overline",
         "underbrace",
+        "overbrace",
         "dot",
         "ddot",
         "tilde",
+        "widetilde",
     ]
     .contains(&name)
     {
         fields["attributes"] = json!({})
     }
     Ok(node(class, fields))
+}
+
+/// The arrow and brace accents (SET_ACCENTS): the glyph is synthesized, the
+/// body is the second parameter.
+fn set_accent(name: &str, body: Value) -> Option<Result<Value, Value>> {
+    let (class, glyph) = match name {
+        "overrightarrow" => ("Overset", "rightarrow"),
+        "overleftarrow" => ("Overset", "gets"),
+        "overleftrightarrow" => ("Overset", "leftrightarrow"),
+        "underleftarrow" => ("Underset", "gets"),
+        "underrightarrow" => ("Underset", "rightarrow"),
+        "underleftrightarrow" => ("Underset", "leftrightarrow"),
+        "Overrightarrow" => ("Overset", "rightarrow"),
+        "overgroup" => ("Overset", "⏞"),
+        "undergroup" => ("Underset", "⏟"),
+        "overleftharpoon" => ("Overset", "↼"),
+        "overrightharpoon" => ("Overset", "⇀"),
+        "underleftharpoon" => ("Underset", "↿"),
+        "underrightharpoon" => ("Underset", "⇃"),
+        _ => return None,
+    };
+    Some(Ok(node(
+        &format!("Math::Function::{class}"),
+        json!({"parameter_one":crate::symbols::symbol(glyph),"parameter_two":body}),
+    )))
 }
 fn tx(format: &str, v: &Value, depth: usize) -> Result<Vec<Value>, Value> {
     if depth > 128 {
@@ -531,12 +574,14 @@ fn tx(format: &str, v: &Value, depth: usize) -> Result<Vec<Value>, Value> {
         }
         let class = match name {
             "frac" => "Frac",
-            "dfrac" | "tfrac" => "Frac",
+            "dfrac" | "tfrac" | "genfrac" | "cfrac" => "Frac",
             "color" | "textcolor" | "colorbox" | "fcolorbox" => "Color",
             "mod" | "bmod" | "pmod" | "pod" => "Mod",
             "overset" => "Overset",
             "underset" => "Underset",
             "stackrel" => "Stackrel",
+            "binom" | "dbinom" | "tbinom" => "Table",
+            "blue" | "red" | "green" => "Color",
             _ => {
                 return Err(incomplete(format!(
                     "unported source binary constructor {name}"
@@ -557,6 +602,20 @@ fn tx(format: &str, v: &Value, depth: usize) -> Result<Vec<Value>, Value> {
                 one(values)
             })
         };
+        // The colour shorthands: the colour is the command name and the
+        // body the ONLY argument (no second_value in the capture).
+        if matches!(name, "blue" | "red" | "green") {
+            let body = one(tx(
+                format,
+                m.get("first_value")
+                    .ok_or_else(|| incomplete("missing colour-shorthand body"))?,
+                depth + 1,
+            )?);
+            return Ok(vec![node(
+                "Math::Function::Color",
+                json!({"parameter_one":node("Math::Function::Text",json!({"value":name})),"parameter_two":body}),
+            )]);
+        }
         // Source SINGLE `binary` builder: a bare `\mod` (its `{}` group is an
         // empty sibling) is Mod.new with both operands nil.
         if format == "latex" && name == "mod" && m.len() == 1 {
@@ -571,7 +630,26 @@ fn tx(format: &str, v: &Value, depth: usize) -> Result<Vec<Value>, Value> {
         if name == "color" && first.is_null() {
             return Err(incomplete("unported source empty colour capture"));
         }
-        let mut fields = json!({"parameter_one":first,"parameter_two":operand("second_value", "missing second binary operand")?});
+        let second = operand("second_value", "missing second binary operand")?;
+        // \binom and its display variants build the two-row curly Table the
+        // Ruby mapper's binary_function builds.
+        if class == "Table" {
+            let row = |v: Value| {
+                node(
+                    "Math::Function::Tr",
+                    json!({"parameter_one":[node("Math::Function::Td",json!({"parameter_one":[v],"parameter_two":null}))]}),
+                )
+            };
+            return Ok(vec![node(
+                "Math::Function::Table",
+                json!({
+                    "parameter_one":[row(first), row(second)],
+                    "parameter_two":node("Math::Symbols::Paren::Lcurly",json!({"value":null})),
+                    "parameter_three":node("Math::Symbols::Paren::Rcurly",json!({"value":null})),
+                }),
+            )]);
+        }
+        let mut fields = json!({"parameter_one":first,"parameter_two":second});
         if name == "underset" {
             fields["options"] = json!({});
         }
@@ -631,12 +709,89 @@ fn tx(format: &str, v: &Value, depth: usize) -> Result<Vec<Value>, Value> {
         }
         return Ok(vec![unary("sqrt", operand)?]);
     }
+    // The bare over shape {a \over b} (a table cell or a group since the
+    // round-2 vocabulary): the mapper's {dividend: t, divisor: t} -> Over.
+    if m.contains_key("dividend")
+        && m.contains_key("divisor")
+        && m
+            .keys()
+            .all(|k| ["dividend", "divisor", "expression"].contains(&k.as_str()))
+    {
+        return Ok(vec![node(
+            "Math::Function::Over",
+            json!({
+                "parameter_one": formula(tx(format, &m["dividend"], depth + 1)?),
+                "parameter_two": formula(tx(format, &m["divisor"], depth + 1)?),
+            }),
+        )]);
+    }
+    // A constructor with side scripts and no operand ({\sin_2^2},
+    // {\lim_2^2}): the mapper's unary_functions/binary_functions script
+    // shapes build PowerBase/Power/Base around the bare constructor, the
+    // trailing expression riding beside it.
+    for selector in ["unary_functions", "binary_functions"] {
+        if m.get(selector).is_some_and(|v| v.is_string() || (selector == "binary_functions" && v.is_object()))
+            && !m.contains_key("first_value")
+            && m.keys().all(|k| {
+                [selector, "subscript", "supscript", "expression", "expr"].contains(&k.as_str())
+            })
+        {
+            let base = if selector == "unary_functions" {
+                let name = m[selector]
+                    .as_str()
+                    .ok_or_else(|| incomplete("non-text script selector"))?;
+                unary(name, Value::Null)?
+            } else if let Some(text) = m[selector].as_str() {
+                one(tx(format, &json!({selector: text}), depth + 1)?)
+            } else {
+                // The constructor already built inside the capture map.
+                one(tx(format, &m[selector], depth + 1)?)
+            };
+            let sub = m
+                .get("subscript")
+                .map(|v| tx(format, v, depth + 1))
+                .transpose()?;
+            let sup = m
+                .get("supscript")
+                .map(|v| tx(format, v, depth + 1))
+                .transpose()?;
+            let scripted = match (sub, sup) {
+                (Some(b), Some(p)) => node(
+                    "Math::Function::PowerBase",
+                    json!({"parameter_one": base, "parameter_two": one(b), "parameter_three": one(p)}),
+                ),
+                (Some(b), None) => node(
+                    "Math::Function::Base",
+                    json!({"parameter_one": base, "parameter_two": one(b)}),
+                ),
+                (None, Some(p)) => node(
+                    "Math::Function::Power",
+                    json!({"parameter_one": base, "parameter_two": one(p)}),
+                ),
+                (None, None) => base,
+            };
+            let mut out = vec![scripted];
+            if let Some(expr) = m.get("expression").or_else(|| m.get("expr")) {
+                out.extend(tx(format, expr, depth + 1)?);
+            }
+            return Ok(out);
+        }
+    }
     if m.get("underover").is_some_and(Value::is_string)
         || m.get("unary").is_some_and(Value::is_string)
         || m.get("unary_functions").is_some_and(Value::is_string)
     {
+        if m.len() == 1 {
+            let name = m
+                .get("unary")
+                .or_else(|| m.get("unary_functions"))
+                .or_else(|| m.get("underover"))
+                .and_then(Value::as_str)
+                .ok_or_else(|| incomplete("non-text unary selector"))?;
+            return Ok(vec![unary(name, Value::Null)?]);
+        }
         if m.len() != 2 || !m.contains_key("first_value") {
-            return Err(incomplete("unported additional unary capture fields"));
+            return Err(incomplete(format!("unported additional unary capture fields {}", m.keys().cloned().collect::<Vec<_>>().join(","))));
         }
         let name = m
             .get("unary")
@@ -929,12 +1084,24 @@ fn tx(format: &str, v: &Value, depth: usize) -> Result<Vec<Value>, Value> {
         .contains(&key.as_str())
         {
             // Ruby `rule(ldots: simple(:ldots)) { ldots }` reduces the
-            // nested capture to its "..." text before the symbol rule.
-            return x
+            // nested capture to its "..." text before the symbol rule; a
+            // repetition capture (\operatorname{Gam-ma}) arrives as an
+            // array of same-line slices, joined like the parts of a text.
+            let text = x
                 .as_str()
                 .or_else(|| x.get("ldots").and_then(|v| v.as_str()))
-                .map(|s| vec![crate::symbols::symbol_for(s, format)])
-                .ok_or_else(|| incomplete("non-text symbol capture"));
+                .map(str::to_string)
+                .or_else(|| {
+                    x.as_array().and_then(|parts| {
+                        parts
+                            .iter()
+                            .map(|p| p.as_str())
+                            .collect::<Option<Vec<_>>>()
+                            .map(|joined| joined.concat())
+                    })
+                })
+                .ok_or_else(|| incomplete("non-text symbol capture"))?;
+            return Ok(vec![crate::symbols::symbol_for(&text, format)]);
         }
         if key == "text" || key == "space" {
             let s = if key == "space" {
