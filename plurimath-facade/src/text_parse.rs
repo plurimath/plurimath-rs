@@ -713,8 +713,7 @@ fn tx(format: &str, v: &Value, depth: usize) -> Result<Vec<Value>, Value> {
     // round-2 vocabulary): the mapper's {dividend: t, divisor: t} -> Over.
     if m.contains_key("dividend")
         && m.contains_key("divisor")
-        && m
-            .keys()
+        && m.keys()
             .all(|k| ["dividend", "divisor", "expression"].contains(&k.as_str()))
     {
         return Ok(vec![node(
@@ -730,7 +729,8 @@ fn tx(format: &str, v: &Value, depth: usize) -> Result<Vec<Value>, Value> {
     // shapes build PowerBase/Power/Base around the bare constructor, the
     // trailing expression riding beside it.
     for selector in ["unary_functions", "binary_functions"] {
-        if m.get(selector).is_some_and(|v| v.is_string() || (selector == "binary_functions" && v.is_object()))
+        if m.get(selector)
+            .is_some_and(|v| v.is_string() || (selector == "binary_functions" && v.is_object()))
             && !m.contains_key("first_value")
             && m.keys().all(|k| {
                 [selector, "subscript", "supscript", "expression", "expr"].contains(&k.as_str())
@@ -791,7 +791,10 @@ fn tx(format: &str, v: &Value, depth: usize) -> Result<Vec<Value>, Value> {
             return Ok(vec![unary(name, Value::Null)?]);
         }
         if m.len() != 2 || !m.contains_key("first_value") {
-            return Err(incomplete(format!("unported additional unary capture fields {}", m.keys().cloned().collect::<Vec<_>>().join(","))));
+            return Err(incomplete(format!(
+                "unported additional unary capture fields {}",
+                m.keys().cloned().collect::<Vec<_>>().join(",")
+            )));
         }
         let name = m
             .get("unary")
