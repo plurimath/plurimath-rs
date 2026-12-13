@@ -3,7 +3,43 @@ use std::sync::OnceLock;
 pub fn tables() -> &'static Value {
     static DATA: OnceLock<Value> = OnceLock::new();
     DATA.get_or_init(|| {
-        serde_json::from_str(include_str!("symbols.json")).expect("source generated symbol data")
+        let mut tables: Value = serde_json::from_str(include_str!("symbols.json"))
+            .expect("source generated symbol data");
+        // UpcaseUpsilon (plurimath#712): the generated symbols.json predates
+        // this symbol class, so the writer and input entries are spliced in
+        // once at init alongside UpcaseGamma.
+        for (format, value) in [
+            ("asciimath", serde_json::json!("Upsilon")),
+            ("latex", serde_json::json!("\\Upsilon")),
+            ("unicodemath", serde_json::json!("ϒ")),
+            ("canonical", serde_json::json!("ϒ")),
+            (
+                "mathml",
+                serde_json::json!({"tag": "mi", "text": "&#x3d2;"}),
+            ),
+            ("omml", serde_json::json!("&#x3d2;")),
+            ("html", serde_json::json!("&#x3d2;")),
+        ] {
+            if let Some(map) = tables.get_mut(format).and_then(Value::as_object_mut) {
+                map.entry("UpcaseUpsilon").or_insert(value);
+            }
+        }
+        for (table, spellings) in [
+            ("input", &["Upsilon", "&#x3d2;", "\"P{upUpsilon}\""][..]),
+            ("latex_input", &["upUpsilon", "Upsilon", "&#x3d2;"][..]),
+            (
+                "unicode_input",
+                &["Upsilon", "&#x3d2;", "\"P{upUpsilon}\""][..],
+            ),
+        ] {
+            if let Some(map) = tables.get_mut(table).and_then(Value::as_object_mut) {
+                for &spelling in spellings {
+                    map.entry(spelling)
+                        .or_insert_with(|| serde_json::json!("UpcaseUpsilon"));
+                }
+            }
+        }
+        tables
     })
 }
 pub fn symbol(text: &str) -> Value {
@@ -50,12 +86,6 @@ pub fn symbol_for(text: &str, format: &str) -> Value {
 /// them (None stands for the Ruby nil that carries the glyph as its value).
 fn latex_alias(normalized: &str) -> Option<Value> {
     match normalized {
-        // \Upsilon: the stage spelling of the capital upsilon glyph (U+03D2),
-        // a symbol class of its own, as UpcaseGamma is for \Gamma.
-        "Upsilon" => Some(crate::model::node(
-            "Math::Symbols::UpcaseUpsilon",
-            serde_json::json!({"value":null}),
-        )),
         // The symbol-table spellings the latex_input index lacks: a match
         // resolves to the class the spelling's glyph resolves to.
         "lvert" | "rvert" => Some(symbol_for("|", "latex")),
