@@ -13,6 +13,21 @@ crate-type = ["rlib", "cdylib"]
 
 [features]
 quantity = ["dep:asciiunits", "dep:unitsml-rs"]
+# Magnus bindings for the MRI extension tier: `Plurimath::Numeric::Native`
+# carries the transport query and the evaluation request.
+ruby = ["dep:magnus"]
+# PyO3 bindings for the CPython extension (plurimath-python's native crate).
+python = ["dep:pyo3"]
+python-extension = ["python", "pyo3/extension-module"]
+
+[dependencies.magnus]
+version = "0.9"
+optional = true
+
+[dependencies.pyo3]
+version = "0.29"
+optional = true
+features = ["macros"]
 
 [dependencies]
 plurimath-json = { path = "../plurimath-facade/transport" }

@@ -829,11 +829,13 @@ dependencies = [
  "asciiunits",
  "criterion",
  "libm",
+ "magnus",
  "num-bigint",
  "num-integer",
  "num-rational",
  "num-traits",
  "plurimath-json",
+ "pyo3",
  "serde_json",
  "unitsml-rs",
 ]
