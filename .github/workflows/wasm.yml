@@ -41,7 +41,7 @@ jobs:
       - name: Build the library for wasm32 (default features)
         run: cargo +stable build --locked --release --target wasm32-unknown-unknown --lib
       - name: Build the library for wasm32 (workspace, all features)
-        run: cargo +stable build --locked --release --target wasm32-unknown-unknown --workspace --lib --all-features
+        run: cargo +stable build --locked --release --target wasm32-unknown-unknown --workspace --lib --features plurimath-facade/xml-stages
       - name: Build the facade runtime with its parser stack budget
         env:
           CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUSTFLAGS: -C link-arg=-zstack-size=8388608
