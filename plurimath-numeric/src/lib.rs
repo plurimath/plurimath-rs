@@ -7,10 +7,14 @@ mod interval;
 #[cfg(test)]
 mod interval_replay;
 pub mod prng;
+#[cfg(feature = "python")]
+pub mod python;
 #[cfg(feature = "quantity")]
 mod quantity;
 #[cfg(feature = "quantity")]
 mod quantity_magnitude;
+#[cfg(feature = "ruby")]
+pub mod ruby;
 mod scalar;
 use num_bigint::BigInt;
 use num_integer::Integer;
