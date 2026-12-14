@@ -6,6 +6,10 @@ pub mod model;
 mod parse_options;
 pub mod parser;
 pub mod pma_parse;
+#[cfg(feature = "python")]
+pub mod python;
+#[cfg(feature = "ruby")]
+pub mod ruby;
 pub mod source_values;
 pub mod symbols;
 pub mod text_parse;
@@ -206,6 +210,22 @@ pub fn request_json(bytes: &[u8]) -> Value {
         Ok(value) => request(&value),
         Err(error) => error,
     }
+}
+
+/// The host-binding reply: the same bounded decode and `request` the C ABI
+/// serves, as the reply JSON String. The facade's own model and writer
+/// passes recurse over trees as deep as the input, so the request runs on
+/// a dedicated thread with a large stack (the engine crates' precedent);
+/// a panic there surfaces as the transport's internal_error envelope.
+pub fn request_json_as_string(bytes: &[u8]) -> String {
+    let bytes = bytes.to_vec();
+    let reply = std::thread::Builder::new()
+        .stack_size(256 * 1024 * 1024)
+        .spawn(move || crate::request_json(&bytes))
+        .map_err(|_| ())
+        .and_then(|handle| handle.join().map_err(|_| ()))
+        .unwrap_or_else(|_| json!({"abi_version":1,"ok":false,"error":{"code":"internal_error","message":"native panic"}}));
+    reply.to_string()
 }
 
 /// # Safety

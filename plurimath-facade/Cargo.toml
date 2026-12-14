@@ -10,6 +10,23 @@ crate-type = ["rlib", "cdylib"]
 [features]
 # Pre-staged until lutaml-rs#9/#10 and the XML stage PRs land.
 xml-stages = ["dep:mml", "dep:omml"]
+# Magnus bindings for the MRI extension tier: `Plurimath::Native` carries
+# the transport query and the bounded JSON request as module functions.
+ruby = ["dep:magnus"]
+# PyO3 bindings for the CPython extension (plurimath-python's native
+# crate). The extension build skips linking libpython: the interpreter
+# provides it at load time.
+python = ["dep:pyo3"]
+python-extension = ["python", "pyo3/extension-module"]
+
+[dependencies.magnus]
+version = "0.9"
+optional = true
+
+[dependencies.pyo3]
+version = "0.29"
+optional = true
+features = ["macros"]
 
 [dependencies]
 plurimath-json = { path = "transport" }

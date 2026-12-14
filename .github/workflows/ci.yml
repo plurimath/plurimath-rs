@@ -35,9 +35,9 @@ jobs:
         run: cargo fmt --all -- --check
       - name: Clippy
         if: runner.os == 'Linux'
-        run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+        run: cargo clippy --locked --workspace --all-targets --features plurimath-facade/xml-stages,ruby,python -- -D warnings
       - name: Workspace tests with all supported profiles
-        run: cargo test --locked --workspace --all-features --no-fail-fast -- --skip unicode675_rows_match_ruby_source
+        run: cargo test --locked --workspace --features plurimath-facade/xml-stages,ruby,python --no-fail-fast -- --skip unicode675_rows_match_ruby_source
       - name: Numeric default feature boundary
         run: cargo test --locked -p plurimath-numeric --no-default-features
   q-path-bench:
@@ -87,7 +87,7 @@ jobs:
         env:
           UNICODE675_SHARD: ${{ matrix.shard }}/8
           UNICODE675_SHOW: "1"
-        run: cargo test --locked -p plurimath-facade --all-features --test unicode675 -- --nocapture
+        run: cargo test --locked -p plurimath-facade --features xml-stages,ruby,python --test unicode675 -- --nocapture
   gpu-software-adapter:
     name: GPU harness (software Vulkan adapter)
     runs-on: ubuntu-latest
@@ -105,3 +105,41 @@ jobs:
           # The harness probes this variable until the wgpu device layer lands.
           PLURIMATH_GPU_ADAPTER: lavapipe
         run: cargo test --locked -p plurimath-gpu --features gpu --test harness -- --include-ignored
+
+  bindings:
+    # The magnus (Ruby) and PyO3 (Python) binding modules: each host compile
+    # is checked so a host API drift fails here, and the shared request
+    # transport is exercised by unit tests (the python leg links the
+    # interpreter for the test run; the ruby leg compiles the magnus tier,
+    # whose runtime is exercised by the plurimath gem's CI).
+    name: bindings (${{ matrix.host }})
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: ruby
+          - host: python
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: ruby/setup-ruby@v1
+        if: matrix.host == 'ruby'
+        with:
+          ruby-version: '3.4'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        if: matrix.host == 'python'
+        with:
+          python-version: '3.12'
+      - name: Compile check the magnus binding
+        if: matrix.host == 'ruby'
+        run: cargo check --locked -p plurimath-facade --features ruby
+      - name: Compile check the PyO3 extension build
+        if: matrix.host == 'python'
+        run: cargo check --locked -p plurimath-facade --features python-extension
+      - name: Test the shared request transport
+        if: matrix.host == 'python'
+        run: cargo test --locked -p plurimath-facade --features python --lib
