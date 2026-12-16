@@ -594,7 +594,7 @@ checksum = "68354c5c6bd36d73ff3feceb05efa59b6acb7626617f4962be322a825e61f79a"
 [[package]]
 name = "mml-rs"
 version = "0.1.0"
-source = "git+https://github.com/plurimath/mml-rs?rev=d5e58d7dcde1cdf9d08605d8c9ce4c29c55f2710#d5e58d7dcde1cdf9d08605d8c9ce4c29c55f2710"
+source = "git+https://github.com/plurimath/mml-rs?rev=a2b402118ef1f031ce47e9200877eda5cedea615#a2b402118ef1f031ce47e9200877eda5cedea615"
 dependencies = [
  "lutaml-rs",
  "serde",
@@ -614,8 +614,8 @@ dependencies = [
 
 [[package]]
 name = "moxml"
-version = "0.1.8"
-source = "git+https://github.com/lutaml/moxml-rs?rev=36e18fc53cae858d8ec1b576c02cb3d40275be0d#36e18fc53cae858d8ec1b576c02cb3d40275be0d"
+version = "0.1.9"
+source = "git+https://github.com/lutaml/moxml-rs?rev=64d7c8433da623aa1635e71c0d7ede3892e32f6b#64d7c8433da623aa1635e71c0d7ede3892e32f6b"
 dependencies = [
  "quick-xml",
  "regex",
@@ -781,7 +781,7 @@ dependencies = [
  "latexmath",
  "magnus",
  "mml-rs",
- "moxml 0.1.8",
+ "moxml 0.1.9",
  "omml-rs",
  "parsanol",
  "plurimath-amath",

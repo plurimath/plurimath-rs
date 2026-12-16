@@ -40,7 +40,7 @@ serde_json = { version = "=1.0.140", features = ["arbitrary_precision", "preserv
 latexmath = { version = "=0.1.0", git = "https://github.com/plurimath/latexmath-rs", rev = "bc4a3fbdd6db1c01eb028dfe25b3d2cad904bfe4" }
 # umath-rs main on parsanol 1.5.9: replays all 747 unicode gen-5 raw-tree rows against Ruby.
 umath = { package = "plurimath-umath", version = "=0.1.0", git = "https://github.com/plurimath/umath-rs", rev = "1183cc6dbc43e66c894eb2dc286ed018e551c944" }
-moxml = { version = "=0.1.8", git = "https://github.com/lutaml/moxml-rs", rev = "36e18fc53cae858d8ec1b576c02cb3d40275be0d", default-features = false }
+moxml = { version = "=0.1.9", git = "https://github.com/lutaml/moxml-rs", rev = "64d7c8433da623aa1635e71c0d7ede3892e32f6b", default-features = false }
 
 asciiunits = { version = "=0.1.0", git = "https://github.com/unitsml/asciiunits-rs", rev = "06269211efa5fbd1c6db23cfecf1fa6233c86d1f" }
 unitsdb-rs = { version = "=0.1.0", git = "https://github.com/unitsml/unitsdb-rs", rev = "d13ca19b1b95f90825f6b3fa8141de97fc55f7fd" }
@@ -56,7 +56,7 @@ rhoella = "0.3"
 # The direct Moxml dependency disables standalone WASM exports so the older
 # stage SDK Moxml remains the only copy exporting its wasm-bindgen face.
 # TEMPORARY: mml-rs#4 and omml-rs#7 (includes #5); both use lutaml-rs#10.
-mml = { package = "mml-rs", version = "=0.1.0", git = "https://github.com/plurimath/mml-rs", rev = "d5e58d7dcde1cdf9d08605d8c9ce4c29c55f2710", optional = true }
+mml = { package = "mml-rs", version = "=0.1.0", git = "https://github.com/plurimath/mml-rs", rev = "a2b402118ef1f031ce47e9200877eda5cedea615", optional = true }
 omml = { package = "omml-rs", version = "=0.1.0", git = "https://github.com/plurimath/omml-rs", rev = "d984f3077ee671222f2538065298da6cdc69191c", optional = true }
 
 # The sealed CLDR data, embedded at compile time. The agreement test between
