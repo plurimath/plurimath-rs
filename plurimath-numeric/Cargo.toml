@@ -38,7 +38,7 @@ num-rational = "=0.4.2"
 num-traits = "=0.2.19"
 num-integer = "=0.1.47"
 
-asciiunits = { version = "=0.1.0", git = "https://github.com/unitsml/asciiunits-rs", rev = "5d917151d5ef6964015af696e3d69ca4ceea0f1a", optional = true }
+asciiunits = { version = "=0.1.0", git = "https://github.com/unitsml/asciiunits-rs", rev = "06269211efa5fbd1c6db23cfecf1fa6233c86d1f", optional = true }
 unitsml-rs = { version = "=0.1.0", git = "https://github.com/unitsml/unitsml-rs", rev = "9b601621a5840861faeb719c413af17e25c8cadc", optional = true }
 
 [dev-dependencies]
