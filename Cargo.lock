@@ -45,7 +45,7 @@ checksum = "940b3a0ca603d1eade50a4846a2afffd5ef57a9feac2c0e2ec2e14f9ead76000"
 [[package]]
 name = "asciiunits"
 version = "0.1.0"
-source = "git+https://github.com/unitsml/asciiunits-rs?rev=5d917151d5ef6964015af696e3d69ca4ceea0f1a#5d917151d5ef6964015af696e3d69ca4ceea0f1a"
+source = "git+https://github.com/unitsml/asciiunits-rs?rev=06269211efa5fbd1c6db23cfecf1fa6233c86d1f#06269211efa5fbd1c6db23cfecf1fa6233c86d1f"
 dependencies = [
  "parsanol",
  "serde",

@@ -42,7 +42,7 @@ latexmath = { version = "=0.1.0", git = "https://github.com/plurimath/latexmath-
 umath = { package = "plurimath-umath", version = "=0.1.0", git = "https://github.com/plurimath/umath-rs", rev = "1183cc6dbc43e66c894eb2dc286ed018e551c944" }
 moxml = { version = "=0.1.8", git = "https://github.com/lutaml/moxml-rs", rev = "36e18fc53cae858d8ec1b576c02cb3d40275be0d", default-features = false }
 
-asciiunits = { version = "=0.1.0", git = "https://github.com/unitsml/asciiunits-rs", rev = "5d917151d5ef6964015af696e3d69ca4ceea0f1a" }
+asciiunits = { version = "=0.1.0", git = "https://github.com/unitsml/asciiunits-rs", rev = "06269211efa5fbd1c6db23cfecf1fa6233c86d1f" }
 unitsdb-rs = { version = "=0.1.0", git = "https://github.com/unitsml/unitsdb-rs", rev = "d13ca19b1b95f90825f6b3fa8141de97fc55f7fd" }
 
 parsanol = "1.5.9"
