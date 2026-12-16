@@ -3,8 +3,8 @@ name = "plurimath-numeric"
 version = "0.1.0"
 edition = "2021"
 license = "BSD-2-Clause"
-publish = false
 description = "Canonical numeric, quantity, and GUM JSON evaluator"
+repository = "https://github.com/plurimath/plurimath-rs"
 include = ["/src/**", "/tests/**", "/fixtures/**", "/include/**", "/bindings/python/**/*.py", "/bindings/typescript/**", "/bindings/js/**", "/scripts/**", "/examples/**", "/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE", "/NOTICE", "/package.json"]
 
 [lib]
@@ -30,7 +30,7 @@ optional = true
 features = ["macros"]
 
 [dependencies]
-plurimath-json = { path = "../plurimath-facade/transport" }
+plurimath-json = { version = "=0.1.0", path = "../plurimath-facade/transport" }
 libm = { version = "=0.2.16", default-features = false }
 serde_json = { version = "=1.0.140", features = ["arbitrary_precision", "preserve_order", "unbounded_depth", "raw_value"] }
 num-bigint = "=0.4.6"
@@ -38,8 +38,8 @@ num-rational = "=0.4.2"
 num-traits = "=0.2.19"
 num-integer = "=0.1.47"
 
-asciiunits = { git = "https://github.com/unitsml/asciiunits-rs", rev = "5d917151d5ef6964015af696e3d69ca4ceea0f1a", optional = true }
-unitsml-rs = { git = "https://github.com/unitsml/unitsml-rs", rev = "cdfbcc3087f271d8723b3c3d1e4764860601e570", optional = true }
+asciiunits = { version = "=0.1.0", git = "https://github.com/unitsml/asciiunits-rs", rev = "5d917151d5ef6964015af696e3d69ca4ceea0f1a", optional = true }
+unitsml-rs = { version = "=0.1.0", git = "https://github.com/unitsml/unitsml-rs", rev = "9b601621a5840861faeb719c413af17e25c8cadc", optional = true }
 
 [dev-dependencies]
 criterion = "=0.5.1"
