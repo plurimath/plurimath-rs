@@ -15,4 +15,4 @@ gpu = ["dep:plurimath-numeric", "dep:serde_json"]
 # CPU fallback: the gum-par engine is reached through the public
 # evaluate_json entry point only.
 plurimath-numeric = { version = "=0.1.0", path = "../plurimath-numeric", optional = true }
-serde_json = { version = "=1.0.140", optional = true }
+serde_json = { version = "1.0", optional = true }

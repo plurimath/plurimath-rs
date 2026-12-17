@@ -6,5 +6,5 @@ license="BSD-2-Clause"
 description="Bounded source-compatible JSON request transport"
 repository="https://github.com/plurimath/plurimath-rs"
 [dependencies]
-serde="=1.0.219"
-serde_json={version="=1.0.140",features=["arbitrary_precision","preserve_order","unbounded_depth","raw_value"]}
+serde="1.0"
+serde_json={version="1.0",features=["arbitrary_precision","preserve_order","unbounded_depth","raw_value"]}

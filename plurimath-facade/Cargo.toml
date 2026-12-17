@@ -31,18 +31,17 @@ features = ["macros"]
 
 [dependencies]
 plurimath-json = { version = "=0.1.0", path = "transport" }
-# DECISION for root: amath `models` and lutaml-rs 945e6ad pin serde =1.0.219 exactly.
-serde = "=1.0.219"
+serde = "1.0"
 regex = "1"
 # PMA (dialect P) typed model: amath-rs main on parsanol 1.5.9 (crates.io).
-amath = { package = "plurimath-amath", version = "=0.1.0", git = "https://github.com/plurimath/amath-rs", rev = "09d01c9a5d9552c97b5b3bfe503d156f86fd1705", features = ["models"] }
-serde_json = { version = "=1.0.140", features = ["arbitrary_precision", "preserve_order", "unbounded_depth", "raw_value"] }
-latexmath = { version = "=0.1.0", git = "https://github.com/plurimath/latexmath-rs", rev = "bc4a3fbdd6db1c01eb028dfe25b3d2cad904bfe4" }
+amath = { package = "plurimath-amath", version = "=0.1.0", git = "https://github.com/plurimath/amath-rs", rev = "35c09dadb373acdf454224f4c13f64551725caa2", features = ["models"] }
+serde_json = { version = "1.0", features = ["arbitrary_precision", "preserve_order", "unbounded_depth", "raw_value"] }
+latexmath = { version = "=0.1.0", git = "https://github.com/plurimath/latexmath-rs", rev = "26eb17de4a6105c28945ba70563e15e7dba37b3b" }
 # umath-rs main on parsanol 1.5.9: replays all 747 unicode gen-5 raw-tree rows against Ruby.
-umath = { package = "plurimath-umath", version = "=0.1.0", git = "https://github.com/plurimath/umath-rs", rev = "1183cc6dbc43e66c894eb2dc286ed018e551c944" }
+umath = { package = "plurimath-umath", version = "=0.1.0", git = "https://github.com/plurimath/umath-rs", rev = "697b8db74c2f01d512e8dd931122c9e0c45f8b57" }
 moxml = { version = "=0.1.9", git = "https://github.com/lutaml/moxml-rs", rev = "64d7c8433da623aa1635e71c0d7ede3892e32f6b", default-features = false }
 
-asciiunits = { version = "=0.1.0", git = "https://github.com/unitsml/asciiunits-rs", rev = "06269211efa5fbd1c6db23cfecf1fa6233c86d1f" }
+asciiunits = { version = "=0.1.0", git = "https://github.com/unitsml/asciiunits-rs", rev = "9817e7198c4ef4109b43833cb0755326cf933c5f" }
 unitsdb-rs = { version = "=0.1.0", git = "https://github.com/unitsml/unitsdb-rs", rev = "d13ca19b1b95f90825f6b3fa8141de97fc55f7fd" }
 
 parsanol = "1.5.9"
@@ -56,8 +55,8 @@ rhoella = "0.3"
 # The direct Moxml dependency disables standalone WASM exports so the older
 # stage SDK Moxml remains the only copy exporting its wasm-bindgen face.
 # TEMPORARY: mml-rs#4 and omml-rs#7 (includes #5); both use lutaml-rs#10.
-mml = { package = "mml-rs", version = "=0.1.0", git = "https://github.com/plurimath/mml-rs", rev = "a2b402118ef1f031ce47e9200877eda5cedea615", optional = true }
-omml = { package = "omml-rs", version = "=0.1.0", git = "https://github.com/plurimath/omml-rs", rev = "d984f3077ee671222f2538065298da6cdc69191c", optional = true }
+mml = { package = "mml-rs", version = "=0.1.0", git = "https://github.com/plurimath/mml-rs", rev = "65e06c5a6b3d9ba609cd30b25226ca1e1b381e88", optional = true }
+omml = { package = "omml-rs", version = "=0.1.0", git = "https://github.com/plurimath/omml-rs", rev = "2161848c88fb01d558118fb4e1c03d15b0603b35", optional = true }
 
 # The sealed CLDR data, embedded at compile time. The agreement test between
 # the rhoella path and the generated table materializes it into a directory and
