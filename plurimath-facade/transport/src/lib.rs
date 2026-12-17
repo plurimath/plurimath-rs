@@ -75,14 +75,19 @@ pub fn decode_with_limits(
             }
         }
     }
-    // RawValue's pinned Serde implementation validates with ignore_value's
-    // iterative scratch stack. Value::deserialize recurses and is not used here.
+    // Validated iteratively by Serde's ignored-value reader (ignore_value's
+    // scratch stack); Value::deserialize recurses and is not used here.
+    // &RawValue is not used: serde_json 1.0.157 re-validates the raw span and
+    // rejects a literal object whose first key is the private RawValue token.
     let mut decoder = serde_json::Deserializer::from_slice(bytes);
-    let raw = <&serde_json::value::RawValue>::deserialize(&mut decoder)
-        .and_then(|value| decoder.end().map(|_| value))
+    serde::de::IgnoredAny::deserialize(&mut decoder)
+        .and_then(|_| decoder.end())
         .map_err(invalid_json)?;
-    let offset = raw.get().as_ptr() as usize - bytes.as_ptr() as usize;
-    assemble_validated(raw.get().as_bytes(), bytes, offset, numbers)
+    let offset = bytes
+        .iter()
+        .position(|byte| !matches!(byte, b' ' | b'\n' | b'\r' | b'\t'))
+        .unwrap_or(0);
+    assemble_validated(&bytes[offset..], bytes, offset, numbers)
 }
 
 fn invalid_json(error: serde_json::Error) -> Value {
