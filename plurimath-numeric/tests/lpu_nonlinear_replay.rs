@@ -8,13 +8,33 @@
 //!
 //! Two assertions per row:
 //!
-//! - the reply bytes equal `expected_wire`;
+//! - the reply bytes equal `expected_wire` (the engine `version` field is
+//!   normalised: it echoes the crate version, and the frozen testsuite
+//!   profile records the producer's);
 //! - the verdict agrees with MCM: `inadequate` implies `not_validated`;
 //!   `adequate` implies `validated`; `inconclusive` is never forced.
 
 use serde_json::{json, Value};
 
 const FIXTURE: &str = include_str!("../fixtures/gum-v1-lpu-adequacy-nonlinear-wires.json");
+
+fn without_engine_version(wire: &str) -> String {
+    const MARKER: &str = "\"name\":\"plurimath-rust\",\"version\":\"";
+    match wire.find(MARKER) {
+        Some(start) => {
+            let value_start = start + MARKER.len();
+            match wire[value_start..].find('"') {
+                Some(len) => format!(
+                    "{}<version>{}",
+                    &wire[..value_start],
+                    &wire[value_start + len..]
+                ),
+                None => wire.to_string(),
+            }
+        }
+        None => wire.to_string(),
+    }
+}
 
 #[derive(Debug, Default)]
 struct Counts {
@@ -42,7 +62,9 @@ fn nonlinear_lpu_adequacy_wires_replay_and_agree_with_mcm() {
     for case in cases {
         let id = case["id"].as_str().unwrap();
         let wire = plurimath_numeric::evaluate_json(case["request_json"].as_str().unwrap());
-        if wire != case["expected_wire"].as_str().unwrap() {
+        if without_engine_version(&wire)
+            != without_engine_version(case["expected_wire"].as_str().unwrap())
+        {
             failures.push(format!("{id}: wire differs: {wire}"));
             continue;
         }
