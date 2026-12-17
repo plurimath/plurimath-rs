@@ -44,8 +44,8 @@ checksum = "940b3a0ca603d1eade50a4846a2afffd5ef57a9feac2c0e2ec2e14f9ead76000"
 
 [[package]]
 name = "asciiunits"
-version = "0.1.0"
-source = "git+https://github.com/unitsml/asciiunits-rs?rev=9817e7198c4ef4109b43833cb0755326cf933c5f#9817e7198c4ef4109b43833cb0755326cf933c5f"
+version = "0.1.1"
+source = "git+https://github.com/unitsml/asciiunits-rs?rev=1aecae8564728e7ad0d229be383443f31292ddc7#1aecae8564728e7ad0d229be383443f31292ddc7"
 dependencies = [
  "parsanol",
  "serde",
@@ -508,8 +508,8 @@ dependencies = [
 
 [[package]]
 name = "latexmath"
-version = "0.1.0"
-source = "git+https://github.com/plurimath/latexmath-rs?rev=26eb17de4a6105c28945ba70563e15e7dba37b3b#26eb17de4a6105c28945ba70563e15e7dba37b3b"
+version = "0.1.1"
+source = "git+https://github.com/plurimath/latexmath-rs?rev=1ae46f5c4619ec809ef04c3548753e7418a12b8a#1ae46f5c4619ec809ef04c3548753e7418a12b8a"
 dependencies = [
  "parsanol",
  "serde_json",
@@ -545,8 +545,8 @@ checksum = "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981"
 
 [[package]]
 name = "lutaml-rs"
-version = "0.1.0"
-source = "git+https://github.com/lutaml/lutaml-rs?rev=c1e08b454c0fca6ea094cce5169d2cd735cd643b#c1e08b454c0fca6ea094cce5169d2cd735cd643b"
+version = "0.1.1"
+source = "git+https://github.com/lutaml/lutaml-rs?rev=e307e81449dc52579e129c2c03aab4585591f5b1#e307e81449dc52579e129c2c03aab4585591f5b1"
 dependencies = [
  "moxml",
  "num-bigint",
@@ -593,8 +593,8 @@ checksum = "68354c5c6bd36d73ff3feceb05efa59b6acb7626617f4962be322a825e61f79a"
 
 [[package]]
 name = "mml-rs"
-version = "0.1.0"
-source = "git+https://github.com/plurimath/mml-rs?rev=65e06c5a6b3d9ba609cd30b25226ca1e1b381e88#65e06c5a6b3d9ba609cd30b25226ca1e1b381e88"
+version = "0.1.1"
+source = "git+https://github.com/plurimath/mml-rs?rev=08a497e9be19a03eb0a85ba487e9da5c2fd6751e#08a497e9be19a03eb0a85ba487e9da5c2fd6751e"
 dependencies = [
  "lutaml-rs",
  "serde",
@@ -666,8 +666,8 @@ dependencies = [
 
 [[package]]
 name = "omml-rs"
-version = "0.1.0"
-source = "git+https://github.com/plurimath/omml-rs?rev=2161848c88fb01d558118fb4e1c03d15b0603b35#2161848c88fb01d558118fb4e1c03d15b0603b35"
+version = "0.1.1"
+source = "git+https://github.com/plurimath/omml-rs?rev=70dd15883795808d5638f614b4bf095316326018#70dd15883795808d5638f614b4bf095316326018"
 dependencies = [
  "chrono",
  "lutaml-rs",
@@ -754,8 +754,8 @@ dependencies = [
 
 [[package]]
 name = "plurimath-amath"
-version = "0.1.0"
-source = "git+https://github.com/plurimath/amath-rs?rev=35c09dadb373acdf454224f4c13f64551725caa2#35c09dadb373acdf454224f4c13f64551725caa2"
+version = "0.1.1"
+source = "git+https://github.com/plurimath/amath-rs?rev=28dc385d617f94ed0d746e23344d35101c9cceb4#28dc385d617f94ed0d746e23344d35101c9cceb4"
 dependencies = [
  "lutaml-rs",
  "parsanol",
@@ -766,7 +766,7 @@ dependencies = [
 
 [[package]]
 name = "plurimath-facade"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "asciiunits",
  "latexmath",
@@ -789,7 +789,7 @@ dependencies = [
 
 [[package]]
 name = "plurimath-gpu"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "plurimath-numeric",
  "serde_json",
@@ -797,7 +797,7 @@ dependencies = [
 
 [[package]]
 name = "plurimath-json"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -805,7 +805,7 @@ dependencies = [
 
 [[package]]
 name = "plurimath-numeric"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "asciiunits",
  "criterion",
@@ -823,8 +823,8 @@ dependencies = [
 
 [[package]]
 name = "plurimath-umath"
-version = "0.1.0"
-source = "git+https://github.com/plurimath/umath-rs?rev=697b8db74c2f01d512e8dd931122c9e0c45f8b57#697b8db74c2f01d512e8dd931122c9e0c45f8b57"
+version = "0.1.1"
+source = "git+https://github.com/plurimath/umath-rs?rev=2d32b3fce14b5b8fb11752639755b0fed216d3f9#2d32b3fce14b5b8fb11752639755b0fed216d3f9"
 dependencies = [
  "parsanol",
  "serde_json",
