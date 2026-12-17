@@ -32,13 +32,13 @@ features = ["macros"]
 [dependencies]
 plurimath-json = { version = "=0.1.0", path = "../plurimath-facade/transport" }
 libm = { version = "=0.2.16", default-features = false }
-serde_json = { version = "=1.0.140", features = ["arbitrary_precision", "preserve_order", "unbounded_depth", "raw_value"] }
+serde_json = { version = "1.0", features = ["arbitrary_precision", "preserve_order", "unbounded_depth", "raw_value"] }
 num-bigint = "=0.4.6"
 num-rational = "=0.4.2"
 num-traits = "=0.2.19"
 num-integer = "=0.1.47"
 
-asciiunits = { version = "=0.1.0", git = "https://github.com/unitsml/asciiunits-rs", rev = "06269211efa5fbd1c6db23cfecf1fa6233c86d1f", optional = true }
+asciiunits = { version = "=0.1.0", git = "https://github.com/unitsml/asciiunits-rs", rev = "9817e7198c4ef4109b43833cb0755326cf933c5f", optional = true }
 unitsml-rs = { version = "=0.1.0", git = "https://github.com/unitsml/unitsml-rs", rev = "9b601621a5840861faeb719c413af17e25c8cadc", optional = true }
 
 [dev-dependencies]
