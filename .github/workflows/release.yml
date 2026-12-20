@@ -9,6 +9,11 @@ name: Release (crates.io)
 # The workspace's four crates are published in dependency order:
 # plurimath-json, plurimath-facade, plurimath-numeric, plurimath-gpu
 # (crates.io needs each dependency to be visible before its dependents).
+#
+# Publishing uses crates.io TRUSTED PUBLISHING: rust-lang/crates-io-auth-action
+# exchanges the job's OIDC token for a short-lived registry token — no stored
+# secret. Each crate's Trusted Publisher is registered on crates.io:
+# repo plurimath/plurimath-rs, workflow release.yml, no environment.
 on:
   push:
     tags: ["v*"]
@@ -21,6 +26,9 @@ on:
 
 permissions:
   contents: read
+  # crates.io trusted publishing: the OIDC token is exchanged for a
+  # short-lived registry token by crates-io-auth-action.
+  id-token: write
 
 concurrency:
   group: release-crates
@@ -58,13 +66,15 @@ jobs:
           for crate in $CRATES; do
             cargo +stable publish --locked --dry-run -p "$crate"
           done
+      - name: Exchange the OIDC token for a short-lived crates.io token
+        if: github.event_name == 'push' || inputs.publish
+        id: auth
+        uses: rust-lang/crates-io-auth-action@v1
       - name: Publish
         if: github.event_name == 'push' || inputs.publish
         env:
-          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
         run: |
-          [ -n "$CARGO_REGISTRY_TOKEN" ] \
-            || { echo "::error::the CARGO_REGISTRY_TOKEN secret is not set"; exit 1; }
           for crate in $CRATES; do
             cargo +stable publish --locked -p "$crate"
           done
