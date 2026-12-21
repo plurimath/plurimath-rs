@@ -1,0 +1,30 @@
+[package]
+name = "plurimath"
+version = "0.1.1"
+edition = "2021"
+license = "BSD-2-Clause"
+description = "Plurimath for Rust: parse and render formulas and evaluate numeric, quantity and GUM requests"
+repository = "https://github.com/plurimath/plurimath-rs"
+readme = "README.md"
+
+[lib]
+name = "plurimath"
+crate-type = ["rlib"]
+
+[features]
+default = ["facade", "numeric"]
+facade = ["dep:plurimath-facade"]
+numeric = ["dep:plurimath-numeric"]
+gpu = ["dep:plurimath-gpu", "plurimath-gpu/gpu"]
+quantity = ["plurimath-numeric?/quantity"]
+xml-stages = ["plurimath-facade?/xml-stages"]
+python = ["plurimath-facade?/python", "plurimath-numeric?/python"]
+ruby = ["plurimath-facade?/ruby", "plurimath-numeric?/ruby"]
+
+[dependencies]
+plurimath-facade = { version = "=0.1.1", path = "../plurimath-facade", optional = true }
+plurimath-numeric = { version = "=0.1.1", path = "../plurimath-numeric", optional = true }
+plurimath-gpu = { version = "=0.1.1", path = "../plurimath-gpu", optional = true }
+
+[dev-dependencies]
+serde_json = "1.0"
