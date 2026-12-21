@@ -56,7 +56,7 @@ jobs:
       - name: Install Rust toolchain
         run: rustup toolchain install stable --profile minimal --target ${{ matrix.target }}
       - name: Build the native library
-        run: cargo +stable build --locked --release --target ${{ matrix.target }} -p plurimath-facade -p plurimath-numeric --lib
+        run: cargo +stable build --locked --release --target ${{ matrix.target }} -p plurimath --lib
       - name: Package
         shell: bash
         run: |

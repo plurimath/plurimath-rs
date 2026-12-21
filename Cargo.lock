@@ -754,12 +754,31 @@ dependencies = [
 
 [[package]]
 name = "plurimath"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
- "plurimath-facade",
- "plurimath-gpu",
- "plurimath-numeric",
+ "asciiunits",
+ "criterion",
+ "latexmath",
+ "libm",
+ "magnus",
+ "mml-rs",
+ "moxml",
+ "num-bigint",
+ "num-integer",
+ "num-rational",
+ "num-traits",
+ "omml-rs",
+ "parsanol",
+ "plurimath-amath",
+ "plurimath-umath",
+ "pyo3",
+ "regex",
+ "rhoella",
+ "rhoella-cldr",
+ "serde",
  "serde_json",
+ "unitsdb-rs 0.1.0 (git+https://github.com/unitsml/unitsdb-rs?rev=d13ca19b1b95f90825f6b3fa8141de97fc55f7fd)",
+ "unitsml-rs",
 ]
 
 [[package]]
@@ -772,63 +791,6 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.11.0",
-]
-
-[[package]]
-name = "plurimath-facade"
-version = "0.1.1"
-dependencies = [
- "asciiunits",
- "latexmath",
- "magnus",
- "mml-rs",
- "moxml",
- "omml-rs",
- "parsanol",
- "plurimath-amath",
- "plurimath-json",
- "plurimath-umath",
- "pyo3",
- "regex",
- "rhoella",
- "rhoella-cldr",
- "serde",
- "serde_json",
- "unitsdb-rs 0.1.0 (git+https://github.com/unitsml/unitsdb-rs?rev=d13ca19b1b95f90825f6b3fa8141de97fc55f7fd)",
-]
-
-[[package]]
-name = "plurimath-gpu"
-version = "0.1.1"
-dependencies = [
- "plurimath-numeric",
- "serde_json",
-]
-
-[[package]]
-name = "plurimath-json"
-version = "0.1.1"
-dependencies = [
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "plurimath-numeric"
-version = "0.1.1"
-dependencies = [
- "asciiunits",
- "criterion",
- "libm",
- "magnus",
- "num-bigint",
- "num-integer",
- "num-rational",
- "num-traits",
- "plurimath-json",
- "pyo3",
- "serde_json",
- "unitsml-rs",
 ]
 
 [[package]]

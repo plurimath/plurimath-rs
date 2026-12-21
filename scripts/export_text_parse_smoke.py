@@ -14,7 +14,7 @@ SELECTIONS = [
     ("latex", "000004", "numbers.yaml", ["latex-number-integer", "latex-number-decimal"]),
     ("unicode", "000005", "fences.yaml", ["unicode-fence-round", "unicode-fence-square"]),
 ]
-TARGET = Path(__file__).resolve().parents[1] / "plurimath-facade/fixtures/text-parse-smoke.json"
+TARGET = Path(__file__).resolve().parents[1] / "plurimath/fixtures/text-parse-smoke.json"
 
 
 def export():

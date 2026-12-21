@@ -4,7 +4,7 @@ The `WASM` workflow executes the built facade in Node 24, using the official
 web glue from the exact hash-verified wasm-bindgen version in `Cargo.lock`.
 Every selected request is compared byte for byte with the native `request`
 example built from the same source. The focused probe also checks the frozen
-Ruby common models and AsciiMath/LaTeX/UnicodeMath writer bytes in `plurimath-facade/fixtures/native-slice-ruby.json`,
+Ruby common models and AsciiMath/LaTeX/UnicodeMath writer bytes in `plurimath/fixtures/native-slice-ruby.json`,
 AsciiMath/LaTeX/UnicodeMath parsing, UTF-8, malformed requests and continued use
 after releasing inputs/results. It is a runtime gate, not full corpus or
 cross-language generated LML parity.

@@ -12,7 +12,7 @@ import urllib.request
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "plurimath-facade/fixtures/xml-stage-smoke.json"
+OUT = ROOT / "plurimath/fixtures/xml-stage-smoke.json"
 REPOSITORY = "plurimath/plurimath-testsuite"
 # (language, revision, generation, payload suffix, payload SHA-256, row suffixes)
 SOURCES = [('mathml',

@@ -12,7 +12,7 @@ const { values } = parseArgs({ options: {
   wasm: { type: 'string' }, glue: { type: 'string' }, native: { type: 'string' },
   'wasm-only': { type: 'boolean', default: false },
   cases: { type: 'string', default: new URL('./facade_wasm_cases.json', import.meta.url).pathname },
-  oracle: { type: 'string', default: new URL('../plurimath-facade/fixtures/native-slice-ruby.json', import.meta.url).pathname },
+  oracle: { type: 'string', default: new URL('../plurimath/fixtures/native-slice-ruby.json', import.meta.url).pathname },
 } });
 assert(values.wasm && values.glue, '--wasm and --glue are required');
 assert(Boolean(values.native) !== values['wasm-only'], 'choose --native EXECUTABLE or explicit --wasm-only');

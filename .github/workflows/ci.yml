@@ -35,11 +35,11 @@ jobs:
         run: cargo fmt --all -- --check
       - name: Clippy
         if: runner.os == 'Linux'
-        run: cargo clippy --locked --workspace --all-targets --features plurimath-facade/xml-stages -- -D warnings
+        run: cargo clippy --locked --workspace --all-targets --features xml-stages -- -D warnings
       - name: Workspace tests with all supported profiles
-        run: cargo test --locked --workspace --features plurimath-facade/xml-stages --no-fail-fast -- --skip unicode675_rows_match_ruby_source
+        run: cargo test --locked --workspace --features xml-stages --no-fail-fast -- --skip unicode675_rows_match_ruby_source
       - name: Numeric default feature boundary
-        run: cargo test --locked -p plurimath-numeric --no-default-features
+        run: cargo test --locked -p plurimath --no-default-features --features numeric
   q-path-bench:
     # Issue #16: the Scalar refactor must not slow the Q oracle path. Both
     # trees are measured in this one job so runner speed cancels out, and
@@ -62,14 +62,15 @@ jobs:
         run: |
           git worktree add "$RUNNER_TEMP/q-base" "$BASE_SHA"
           mkdir -p "$RUNNER_TEMP/q-base/plurimath-numeric/benches"
-          cp plurimath-numeric/benches/evaluate_gum.rs "$RUNNER_TEMP/q-base/plurimath-numeric/benches/"
+          cp plurimath/benches/evaluate_gum.rs "$RUNNER_TEMP/q-base/plurimath-numeric/benches/"
+          sed -i 's/plurimath::numeric::/plurimath_numeric::/g' "$RUNNER_TEMP/q-base/plurimath-numeric/benches/evaluate_gum.rs"
           cp Cargo.lock "$RUNNER_TEMP/q-base/Cargo.lock"
           printf '\n[dev-dependencies]\ncriterion = "=0.5.1"\n\n[[bench]]\nname = "evaluate_gum"\nharness = false\n' >> "$RUNNER_TEMP/q-base/plurimath-numeric/Cargo.toml"
       - name: Bench the pre-Scalar tree
         working-directory: ${{ runner.temp }}/q-base
         run: cargo bench -p plurimath-numeric --bench evaluate_gum -- $BENCH_ARGS --save-baseline base
       - name: Bench this tree
-        run: cargo bench --locked -p plurimath-numeric --bench evaluate_gum -- $BENCH_ARGS --save-baseline head
+        run: cargo bench --locked -p plurimath --no-default-features --features numeric --bench evaluate_gum -- $BENCH_ARGS --save-baseline head
       - name: Check head/base ratio
         run: python3 scripts/check_q_path_bench.py "$CARGO_TARGET_DIR/criterion" "$MAX_RATIO"
   unicode675:
@@ -87,7 +88,7 @@ jobs:
         env:
           UNICODE675_SHARD: ${{ matrix.shard }}/8
           UNICODE675_SHOW: "1"
-        run: cargo test --locked -p plurimath-facade --features xml-stages --test unicode675 -- --nocapture
+        run: cargo test --locked -p plurimath --features xml-stages --test unicode675 -- --nocapture
   gpu-software-adapter:
     name: GPU harness (software Vulkan adapter)
     runs-on: ubuntu-latest
@@ -104,7 +105,7 @@ jobs:
         env:
           # The harness probes this variable until the wgpu device layer lands.
           PLURIMATH_GPU_ADAPTER: lavapipe
-        run: cargo test --locked -p plurimath-gpu --features gpu --test harness -- --include-ignored
+        run: cargo test --locked -p plurimath --features gpu --test harness -- --include-ignored
 
   bindings:
     # The magnus (Ruby) and PyO3 (Python) binding modules: each host compile
@@ -136,10 +137,10 @@ jobs:
           python-version: '3.12'
       - name: Compile check the magnus binding
         if: matrix.host == 'ruby'
-        run: cargo check --locked -p plurimath-facade --features ruby
+        run: cargo check --locked -p plurimath --features ruby
       - name: Compile check the PyO3 extension build
         if: matrix.host == 'python'
-        run: cargo check --locked -p plurimath-facade --features python-extension
+        run: cargo check --locked -p plurimath --features python-extension
       - name: Test the shared request transport
         if: matrix.host == 'python'
-        run: cargo test --locked -p plurimath-facade --features python --lib
+        run: cargo test --locked -p plurimath --features python --lib

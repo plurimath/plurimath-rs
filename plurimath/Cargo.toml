@@ -1,6 +1,6 @@
 [package]
 name = "plurimath"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2021"
 license = "BSD-2-Clause"
 description = "Plurimath for Rust: parse and render formulas and evaluate numeric, quantity and GUM requests"
@@ -9,22 +9,192 @@ readme = "README.md"
 
 [lib]
 name = "plurimath"
-crate-type = ["rlib"]
+crate-type = ["rlib", "cdylib"]
+
+[[bin]]
+name = "plurimath-numeric"
+path = "src/numeric/main.rs"
+required-features = ["numeric"]
+
+[[example]]
+name = "request"
+path = "examples/request.rs"
+required-features = ["facade"]
+
+[[example]]
+name = "stage"
+path = "examples/stage.rs"
+required-features = ["facade"]
+
+[[example]]
+name = "text_stages"
+path = "examples/text_stages.rs"
+required-features = ["facade"]
+
+[[bench]]
+name = "evaluate_gum"
+path = "benches/evaluate_gum.rs"
+harness = false
+required-features = ["numeric"]
 
 [features]
 default = ["facade", "numeric"]
-facade = ["dep:plurimath-facade"]
-numeric = ["dep:plurimath-numeric"]
-gpu = ["dep:plurimath-gpu", "plurimath-gpu/gpu"]
-quantity = ["plurimath-numeric?/quantity"]
-xml-stages = ["plurimath-facade?/xml-stages"]
-python = ["plurimath-facade?/python", "plurimath-numeric?/python"]
-ruby = ["plurimath-facade?/ruby", "plurimath-numeric?/ruby"]
+# Formula parser/writer facade: the crate-root API (`parse`, `request`,
+# `request_json`, the facade C ABI) and the common model.
+facade = [
+    "dep:amath",
+    "dep:asciiunits",
+    "dep:latexmath",
+    "dep:moxml",
+    "dep:parsanol",
+    "dep:regex",
+    "dep:rhoella",
+    "dep:umath",
+    "dep:unitsdb-rs",
+]
+# Canonical numeric and GUM evaluator: `plurimath::numeric`.
+numeric = [
+    "dep:libm",
+    "dep:num-bigint",
+    "dep:num-integer",
+    "dep:num-rational",
+    "dep:num-traits",
+]
+# GPU arithmetic representation and numerical guards: `plurimath::gpu`.
+gpu = ["numeric"]
+# Unit-aware quantity profiles of the numeric evaluator.
+quantity = ["numeric", "dep:asciiunits", "dep:unitsml-rs"]
+# Generated XML stage models (`xml_parse::stage`).
+xml-stages = ["facade", "dep:mml", "dep:omml"]
+# PyO3 bindings for the CPython extension tier.
+python = ["dep:pyo3"]
+python-extension = ["python", "pyo3/extension-module"]
+# Magnus bindings for the MRI extension tier.
+ruby = ["dep:magnus"]
 
 [dependencies]
-plurimath-facade = { version = "=0.1.1", path = "../plurimath-facade", optional = true }
-plurimath-numeric = { version = "=0.1.1", path = "../plurimath-numeric", optional = true }
-plurimath-gpu = { version = "=0.1.1", path = "../plurimath-gpu", optional = true }
+serde = "1.0"
+serde_json = { version = "1.0", features = ["arbitrary_precision", "preserve_order", "unbounded_depth", "raw_value"] }
+
+[dependencies.magnus]
+version = "0.9"
+optional = true
+
+[dependencies.pyo3]
+version = "0.29"
+optional = true
+features = ["macros"]
+
+[dependencies.regex]
+version = "1"
+optional = true
+
+# PMA (dialect P) typed model: amath-rs main on parsanol 1.5.9 (crates.io).
+[dependencies.amath]
+package = "plurimath-amath"
+version = "=0.1.1"
+git = "https://github.com/plurimath/amath-rs"
+rev = "28dc385d617f94ed0d746e23344d35101c9cceb4"
+features = ["models"]
+optional = true
+
+[dependencies.latexmath]
+version = "=0.1.1"
+git = "https://github.com/plurimath/latexmath-rs"
+rev = "1ae46f5c4619ec809ef04c3548753e7418a12b8a"
+optional = true
+
+# umath-rs main on parsanol 1.5.9: replays all 747 unicode gen-5 raw-tree rows against Ruby.
+[dependencies.umath]
+package = "plurimath-umath"
+version = "=0.1.1"
+git = "https://github.com/plurimath/umath-rs"
+rev = "2d32b3fce14b5b8fb11752639755b0fed216d3f9"
+optional = true
+
+# The direct Moxml dependency disables standalone WASM exports so the older
+# stage SDK Moxml remains the only copy exporting its wasm-bindgen face.
+[dependencies.moxml]
+version = "=0.1.9"
+git = "https://github.com/lutaml/moxml-rs"
+rev = "64d7c8433da623aa1635e71c0d7ede3892e32f6b"
+default-features = false
+optional = true
+
+[dependencies.asciiunits]
+version = "=0.1.1"
+git = "https://github.com/unitsml/asciiunits-rs"
+rev = "1aecae8564728e7ad0d229be383443f31292ddc7"
+optional = true
+
+[dependencies.unitsdb-rs]
+version = "=0.1.0"
+git = "https://github.com/unitsml/unitsdb-rs"
+rev = "d13ca19b1b95f90825f6b3fa8141de97fc55f7fd"
+optional = true
+
+[dependencies.parsanol]
+version = "1.5.9"
+optional = true
+
+# The locale-symbol authority (plurimath#649 — Plurimath MUST USE RHOELLA):
+# `rhoella::number_format` is the CLDR config path once the host attaches the
+# data (`cldr_data::set_data_dir`, or the `RHOELLA_CLDR_DATA` directory); the
+# generated table is the fallback, as the gem's `SymbolResolver` falls back.
+[dependencies.rhoella]
+version = "0.3"
+optional = true
+
+# TEMPORARY: mml-rs#4 and omml-rs#7 (includes #5); both use lutaml-rs#10.
+[dependencies.mml]
+package = "mml-rs"
+version = "=0.1.1"
+git = "https://github.com/plurimath/mml-rs"
+rev = "08a497e9be19a03eb0a85ba487e9da5c2fd6751e"
+optional = true
+
+[dependencies.omml]
+package = "omml-rs"
+version = "=0.1.1"
+git = "https://github.com/plurimath/omml-rs"
+rev = "70dd15883795808d5638f614b4bf095316326018"
+optional = true
+
+[dependencies.unitsml-rs]
+version = "=0.1.0"
+git = "https://github.com/unitsml/unitsml-rs"
+rev = "9b601621a5840861faeb719c413af17e25c8cadc"
+optional = true
+
+[dependencies.libm]
+version = "=0.2.16"
+default-features = false
+optional = true
+
+[dependencies.num-bigint]
+version = "=0.4.6"
+optional = true
+
+[dependencies.num-rational]
+version = "=0.4.2"
+optional = true
+
+[dependencies.num-traits]
+version = "=0.2.19"
+optional = true
+
+[dependencies.num-integer]
+version = "=0.1.47"
+optional = true
 
 [dev-dependencies]
-serde_json = "1.0"
+criterion = "=0.5.1"
+
+# The sealed CLDR data, embedded at compile time. The agreement test between
+# the rhoella path and the generated table materializes it into a directory and
+# points the rhoella engine at it, as a host does at runtime; never a build
+# dependency of the library itself. Unix-only until rhoella/rhoella-cldr#10
+# lands: the crate's build script writes Windows path separators inside string
+# literals, so it does not compile there, and the test is gated the same way.
+[target.'cfg(not(windows))'.dev-dependencies]
+rhoella-cldr = "0.2"
