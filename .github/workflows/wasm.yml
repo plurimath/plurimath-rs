@@ -41,18 +41,18 @@ jobs:
       - name: Build the library for wasm32 (default features)
         run: cargo +stable build --locked --release --target wasm32-unknown-unknown --lib
       - name: Build the library for wasm32 (workspace, all features)
-        run: cargo +stable build --locked --release --target wasm32-unknown-unknown --workspace --lib --features plurimath-facade/xml-stages
+        run: cargo +stable build --locked --release --target wasm32-unknown-unknown --workspace --lib --features xml-stages
       - name: Build the facade runtime with its parser stack budget
         env:
           CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUSTFLAGS: -C link-arg=-zstack-size=8388608
-        run: cargo +stable build --locked --release --target wasm32-unknown-unknown -p plurimath-facade --lib
+        run: cargo +stable build --locked --release --target wasm32-unknown-unknown -p plurimath --lib --no-default-features --features facade
       - name: Build the native differential oracle
-        run: cargo +stable build --locked --release -p plurimath-facade --example request
+        run: cargo +stable build --locked --release -p plurimath --example request
       - name: Package the official web glue and source provenance
         shell: bash
         run: |
           bindgen=$(python3 scripts/fetch_wasm_bindgen.py --lockfile Cargo.lock --output "$RUNNER_TEMP/wasm-bindgen")
-          python3 scripts/package_facade_wasm.py --bindgen "$bindgen" --wasm target/wasm32-unknown-unknown/release/plurimath_facade.wasm --output "$RUNNER_TEMP/plurimath-facade-wasm"
+          python3 scripts/package_facade_wasm.py --bindgen "$bindgen" --wasm target/wasm32-unknown-unknown/release/plurimath.wasm --output "$RUNNER_TEMP/plurimath-facade-wasm"
       - name: Compare Node WASM with the native wire and frozen Ruby cases
         shell: bash
         run: |

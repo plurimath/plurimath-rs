@@ -4,7 +4,7 @@ With the `xml-stages` feature on native and wasm32 targets, the facade exposes t
 upstream generated stage readers and Ruby-compatible XML writers:
 
 ```rust
-use plurimath_facade::xml_parse::stage;
+use plurimath::xml_parse::stage;
 let document = stage::parse("<math><mi>x</mi></math>", "mathml")?;
 let xml = document.to_xml()?;
 # Ok::<(), String>(())
@@ -51,7 +51,7 @@ add a TypeScript wrapper or route stage models through the common facade wire.
 
 ## Focused verification
 
-`cargo test --locked -p plurimath-facade --features xml-stages --test xml_stage_smoke`
+`cargo test --locked -p plurimath --features xml-stages --test xml_stage_smoke`
 checks 11 shared-stage rows through the typed API and JSON entrypoint. The
 sample covers Unicode entities, unnamespaced MathML, mixed-content layout,
 comments, OMML namespace order and run content, both OMML roots, and refusals.
