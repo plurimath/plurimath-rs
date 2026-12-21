@@ -112,17 +112,18 @@ impl IntegerFormat {
     }
 
     fn padding_target_width(&self, len: i64) -> i64 {
+        let mut width = len;
         if self.padding_digits > 0 {
-            return self.padding_digits;
+            width = width.max(self.padding_digits);
         }
         if self.padding_group_digits <= 0 {
-            return len;
+            return width;
         }
-        let remainder = len % self.padding_group_digits;
+        let remainder = width % self.padding_group_digits;
         if remainder == 0 {
-            len
+            width
         } else {
-            len + self.padding_group_digits - remainder
+            width + self.padding_group_digits - remainder
         }
     }
 }
@@ -266,7 +267,7 @@ impl Significant {
     pub(crate) fn new(options: &FormatOptions, base: u32) -> Result<Self, FormatterError> {
         Ok(Significant {
             seq: DigitSequence::new(base),
-            significant: options.significant()?,
+            significant: options.effective_significant()?,
         })
     }
 

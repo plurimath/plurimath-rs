@@ -338,20 +338,40 @@ impl FormatOptions {
             explicit_precision: false,
             exponent_sign: None,
         };
+        o.validate_padding_options()?;
         o.notation = o.symbol_option("notation")?;
         o.exponent_separator = o.symbol_option("e")?.unwrap_or_else(|| "e".into());
         o.times = o.symbol_option("times")?.unwrap_or_else(|| "\u{d7}".into());
         o.precision = o.resolve_precision(source, precision)?;
         o.exponent_sign = o.symbol_option("exponent_sign")?;
-        if o.symbols.has("padding_digits") && o.symbols.has("padding_group_digits") {
-            return Err(FormatterError::Configuration {
-                kind: ConfigErrorKind::ConflictingFormatterOptions,
-                option: None,
-                value: None,
-                supported: Some("[:padding_digits, :padding_group_digits]".into()),
-            });
-        }
         Ok(o)
+    }
+
+    /// Both width options may be supplied when they state the same positive
+    /// width; differing widths remain a configuration conflict.
+    fn validate_padding_options(&self) -> Result<(), FormatterError> {
+        if !(self.symbols.has("padding_digits") && self.symbols.has("padding_group_digits")) {
+            return Ok(());
+        }
+        if self.matching_padding_widths() {
+            return Ok(());
+        }
+        Err(FormatterError::Configuration {
+            kind: ConfigErrorKind::ConflictingFormatterOptions,
+            option: None,
+            value: None,
+            supported: Some("[:padding_digits, :padding_group_digits]".into()),
+        })
+    }
+
+    fn matching_padding_widths(&self) -> bool {
+        let Ok(digits) = coerce_integer(&self.symbols.get("padding_digits")) else {
+            return false;
+        };
+        let Ok(group) = coerce_integer(&self.symbols.get("padding_group_digits")) else {
+            return false;
+        };
+        digits > 0 && digits == group
     }
 
     fn resolve_precision(
@@ -380,7 +400,7 @@ impl FormatOptions {
         self.explicit_precision = explicit.is_some();
         // Ruby evaluates every resolver keyword before `resolve` runs.
         let base = self.base();
-        let significant = self.significant()?;
+        let significant = self.effective_significant()?;
         let digit_count = self.digit_count()?;
         let notation_supported = self.notation_supported();
         Ok(resolve_precision(
@@ -506,6 +526,16 @@ impl FormatOptions {
     }
     pub(crate) fn significant(&self) -> Result<i64, FormatterError> {
         Ok(self.integer_option("significant")?.unwrap_or(0))
+    }
+    /// `FormatOptions#effective_significant`: a positive integer padding width
+    /// fixes the digit width and disables significant rounding.
+    pub(crate) fn effective_significant(&self) -> Result<i64, FormatterError> {
+        let value = self.significant()?;
+        if self.padding_digits()? > 0 || self.padding_group_digits()? > 0 {
+            Ok(0)
+        } else {
+            Ok(value)
+        }
     }
 
     fn integer_option(&self, key: &str) -> Result<Option<i64>, FormatterError> {
