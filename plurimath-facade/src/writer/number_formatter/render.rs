@@ -385,7 +385,7 @@ fn engineering_precision(
         return Ok(source.notation_precision());
     }
     let integer_length = coefficient.integer_digits.len() as i64;
-    let budget = options.significant()?.max(options.digit_count()?);
+    let budget = options.effective_significant()?.max(options.digit_count()?);
     let source_significant = source.significant_digit_count() as i64;
     if budget <= 0 {
         return Ok((source_significant - integer_length).max(0));

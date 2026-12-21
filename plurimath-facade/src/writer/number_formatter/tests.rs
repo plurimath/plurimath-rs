@@ -112,6 +112,84 @@ fn exponent_sign_plus_signs_a_zero_exponent() {
 }
 
 #[test]
+fn base_conversion_profiles_keep_exact_digits_under_padding() {
+    let binary = [
+        ("base", Int(2)),
+        ("base_postfix", st("b")),
+        ("group_digits", Int(4)),
+        ("group", st(" ")),
+        ("padding_group_digits", Int(4)),
+        ("significant", Int(4)),
+    ];
+    assert_eq!(s("23", &binary), "0001 0111b");
+    assert_eq!(s("234", &binary), "1110 1010b");
+    assert_eq!(s("23456", &binary), "0101 1011 1010 0000b");
+    assert_eq!(s("123456", &binary), "0001 1110 0010 0100 0000b");
+
+    let hex_bytes = [
+        ("base", Int(16)),
+        ("base_postfix", st("h")),
+        ("group_digits", Int(2)),
+        ("group", st("h ")),
+        ("padding_digits", Int(2)),
+        ("padding_group_digits", Int(2)),
+        ("hex_capital", RubyValue::Bool(true)),
+        ("significant", Int(2)),
+    ];
+    assert_eq!(s("23", &hex_bytes), "17h");
+    assert_eq!(s("234", &hex_bytes), "EAh");
+    assert_eq!(s("23456", &hex_bytes), "5Bh A0h");
+    assert_eq!(s("123456", &hex_bytes), "01h E2h 40h");
+
+    let hex_0x = [
+        ("base", Int(16)),
+        ("base_prefix", st("0x")),
+        ("group_digits", Int(2)),
+        ("group", st(" 0x")),
+        ("padding_group_digits", Int(2)),
+        ("hex_capital", RubyValue::Bool(true)),
+        ("significant", Int(2)),
+    ];
+    assert_eq!(s("23456", &hex_0x), "0x5B 0xA0");
+    assert_eq!(s("123456", &hex_0x), "0x01 0xE2 0x40");
+
+    let octal = [
+        ("base", Int(8)),
+        ("base_prefix", st("\\")),
+        ("group_digits", Int(3)),
+        ("group", st("\\")),
+        ("padding_group_digits", Int(3)),
+        ("significant", Int(3)),
+    ];
+    assert_eq!(s("23", &octal), "\\027");
+    assert_eq!(s("23456", &octal), "\\055\\640");
+    assert_eq!(s("123456", &octal), "\\361\\100");
+
+    let unicode = [
+        ("base", Int(16)),
+        ("base_prefix", st("U+")),
+        ("group_digits", Int(4)),
+        ("padding_group_digits", Int(4)),
+        ("hex_capital", RubyValue::Bool(true)),
+        ("significant", Int(4)),
+    ];
+    assert_eq!(s("123456", &unicode), "U+0001,E240");
+
+    assert_eq!(
+        s(
+            "12345",
+            &[
+                ("padding_digits", Int(2)),
+                ("padding_group_digits", Int(2)),
+                ("group_digits", Int(2)),
+                ("group", st(" ")),
+            ]
+        ),
+        "01 23 45"
+    );
+}
+
+#[test]
 fn significant_carry_drops_decimal_point() {
     // Significant#increment_fractional overflows "" and the point is dropped.
     assert_eq!(s("9.996", &[("significant", Int(3))]), "10");
@@ -266,7 +344,7 @@ fn explicit_ruby_error_classes() {
     assert_eq!(
         s(
             "1",
-            &[("padding_digits", Int(2)), ("padding_group_digits", Int(2))]
+            &[("padding_digits", Int(3)), ("padding_group_digits", Int(2))]
         ),
         "ERR Plurimath::ConfigurationError"
     );
