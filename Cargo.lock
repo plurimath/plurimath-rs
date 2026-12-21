@@ -753,6 +753,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "plurimath"
+version = "0.1.1"
+dependencies = [
+ "plurimath-facade",
+ "plurimath-gpu",
+ "plurimath-numeric",
+ "serde_json",
+]
+
+[[package]]
 name = "plurimath-amath"
 version = "0.1.1"
 source = "git+https://github.com/plurimath/amath-rs?rev=28dc385d617f94ed0d746e23344d35101c9cceb4#28dc385d617f94ed0d746e23344d35101c9cceb4"

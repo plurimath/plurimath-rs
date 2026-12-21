@@ -6,9 +6,10 @@ name: Release (crates.io)
 # workflow by hand from main. A manual run only packages and dry-runs
 # unless `publish` is ticked. Merging this workflow publishes nothing.
 #
-# The workspace's four crates are published in dependency order:
-# plurimath-json, plurimath-facade, plurimath-numeric, plurimath-gpu
-# (crates.io needs each dependency to be visible before its dependents).
+# The workspace's five crates are published in dependency order:
+# plurimath-json, plurimath-facade, plurimath-numeric, plurimath-gpu, plurimath
+# (crates.io needs each dependency to be visible before its dependents). The
+# bare `plurimath` crate is the single entry point re-exporting the kernels.
 #
 # Publishing uses crates.io TRUSTED PUBLISHING: rust-lang/crates-io-auth-action
 # exchanges the job's OIDC token for a short-lived registry token — no stored
@@ -36,7 +37,7 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
-  CRATES: plurimath-json plurimath-facade plurimath-numeric plurimath-gpu
+  CRATES: plurimath-json plurimath-facade plurimath-numeric plurimath-gpu plurimath
 
 jobs:
   publish:
