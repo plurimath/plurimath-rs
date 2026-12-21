@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
-members = ["plurimath", "plurimath-facade", "plurimath-facade/transport", "plurimath-numeric", "plurimath-gpu"]
-default-members = ["plurimath", "plurimath-facade", "plurimath-numeric", "plurimath-gpu"]
+members = ["plurimath"]
+default-members = ["plurimath"]
 
 [profile.dev]
 debug = 0

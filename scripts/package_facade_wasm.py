@@ -31,7 +31,7 @@ subprocess.run([str(args.bindgen), str(args.wasm), '--target', 'web',
                 '--out-name', 'facade', '--out-dir', str(args.output)], check=True)
 (args.output / 'package.json').write_text('{"private":true,"type":"module"}\n')
 # Keep licenses/source and the lockfile beside the generated runtime.
-for source in ['Cargo.lock', 'plurimath-facade/LICENSE', 'plurimath-facade/NOTICE']:
+for source in ['Cargo.lock', 'plurimath/LICENSE', 'plurimath/NOTICE']:
     shutil.copyfile(root / source, args.output / Path(source).name)
 files = {path.name: digest(path) for path in sorted(args.output.iterdir()) if path.is_file() and path.name != 'provenance.json'}
 provenance = {

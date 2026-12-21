@@ -1,3 +1,4 @@
+#![cfg(all(feature = "facade", feature = "numeric"))]
 use plurimath::{numeric, request, request_json};
 
 #[test]
