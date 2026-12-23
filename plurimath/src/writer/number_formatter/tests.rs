@@ -807,3 +807,93 @@ fn cldr_data_dir_operation_states_the_directory_and_refuses_other_values() {
         "cldr_data_dir: path must be a string or null"
     );
 }
+
+// --- the option schema (plurimath#747) --------------------------------------
+
+/// `Plurimath::Formatter::OptionSchema` as the export carries it: the one
+/// machine-readable definition of the formatter options. This holds the Rust
+/// formatter's mirrored metadata and validation to that schema.
+#[test]
+fn option_schema_mirrors_the_rust_formatter() {
+    let export: serde_json::Value = serde_json::from_str(EXPORT).expect("the export is JSON");
+    let schema = export["option_schema"].as_object().expect("option_schema");
+    assert_eq!(schema.len(), 23);
+
+    // The standard profile's defaults layer: the keys `standard_defaults`
+    // applies, and the schema's `default` value for each.
+    let defaults = standard_defaults();
+    let mut layer: Vec<&str> = schema
+        .iter()
+        .filter(|(_, spec)| spec["defaults_layer"] == true)
+        .map(|(key, _)| key.as_str())
+        .collect();
+    layer.sort_unstable();
+    let mut rust_keys: Vec<&str> = defaults.iter().map(|(key, _)| *key).collect();
+    rust_keys.sort_unstable();
+    assert_eq!(layer, rust_keys);
+    for (key, value) in &defaults {
+        assert!(
+            schema_default_matches(value, &schema[*key]["default"]),
+            "schema default for {key} does not match the Rust default {}",
+            value.inspect()
+        );
+    }
+
+    // The hanging enum: the schema's values are the ones the refusal lists.
+    let hanging: Vec<&str> = schema["hanging"]["values"]
+        .as_array()
+        .expect("hanging values")
+        .iter()
+        .map(|value| value.as_str().expect("value string"))
+        .collect();
+    assert_eq!(hanging, vec!["isolate", "fold"]);
+    let error = standard_profile_with(&[("hanging", RubyValue::str("drop"))])
+        .localized_number("1234.5", &HashArg::Nil)
+        .expect_err("hanging drop is refused");
+    assert_eq!(
+        error.configuration_message().expect("configuration"),
+        format!(
+            "invalid value :drop for formatter option :hanging (expected one of {})",
+            hanging.join(", ")
+        )
+    );
+
+    // Each schema type's refusals hold for the option the schema names.
+    for (key, spec) in schema {
+        let refusal = match spec["type"].as_str().expect("type") {
+            "integer" => RubyValue::Int(-1),
+            "separator" => RubyValue::Bool(true),
+            "symbol" => RubyValue::Int(5),
+            "hex_capital" => RubyValue::Int(5),
+            _ => continue,
+        };
+        let formatter = standard_profile_with(&[(key.as_str(), refusal)]);
+        let error = formatter
+            .localized_number("1234.5", &HashArg::Nil)
+            .expect_err(key);
+        let message = error.configuration_message().unwrap_or_default();
+        assert!(message.contains(&format!(":{key}")), "{key}: {message}");
+    }
+}
+
+fn standard_profile_with(options: &[(&str, RubyValue)]) -> NumberFormatter {
+    NumberFormatter::new(&FormatterProfile::Standard {
+        locale: RubyValue::str("en"),
+        string_format: RubyValue::Nil,
+        options: map(options),
+        precision: RubyValue::Nil,
+    })
+    .expect("formatter")
+}
+
+fn schema_default_matches(value: &RubyValue, default: &serde_json::Value) -> bool {
+    match default {
+        serde_json::Value::Null => value.is_nil(),
+        serde_json::Value::Number(number) => {
+            matches!(value, RubyValue::Int(i) if Some(*i) == number.as_i64())
+        }
+        serde_json::Value::String(text) => value.string_or_symbol() == Some(text.as_str()),
+        serde_json::Value::Bool(flag) => matches!(value, RubyValue::Bool(v) if v == flag),
+        _ => false,
+    }
+}
