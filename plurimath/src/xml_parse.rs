@@ -789,7 +789,7 @@ impl Xml {
             "mpadded" => {
                 let mut result = function("Mpadded", vec![wrap(values)]);
                 let mut options = Map::new();
-                for key in ["height", "depth", "width"] {
+                for key in ["height", "depth", "width", "lspace", "rspace", "voffset"] {
                     if let Some(v) = self.attr(id, key) {
                         options.insert(key.into(), json!(v));
                     }

@@ -66,6 +66,20 @@ fn namespace_and_empty_argument_positions_follow_source_reader() {
 }
 
 #[test]
+fn mpadded_keeps_its_authored_spacing_attributes() {
+    let model = parse(
+        "<math><mpadded lspace=\"0.2em\" rspace=\"0.3em\" voffset=\"0.4ex\"><mi>y</mi></mpadded></math>",
+        "mathml",
+        &json!({}),
+    )
+    .unwrap();
+    assert_eq!(
+        model["fields"]["value"][0]["fields"]["options"],
+        json!({"lspace": "0.2em", "rspace": "0.3em", "voffset": "0.4ex"})
+    );
+}
+
+#[test]
 fn source_text_setter_decodes_its_literal_entity_once() {
     let model = parse(
         "<math><mtext>a&amp;amp;b</mtext></math>",
