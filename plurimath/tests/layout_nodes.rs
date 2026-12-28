@@ -41,8 +41,8 @@ fn source_layout_fields_options_setters_suppression_and_continuations() {
     source_cases(
         include_str!("../fixtures/layout-nodes/layout-source.json"),
         2574,
-        1732,
-        842,
+        1804,
+        770,
     );
 }
 
@@ -51,7 +51,7 @@ fn existing_layout_reference() {
     source_cases(
         include_str!("../fixtures/layout-nodes/reference-source.json"),
         156,
-        137,
-        19,
+        140,
+        16,
     );
 }
