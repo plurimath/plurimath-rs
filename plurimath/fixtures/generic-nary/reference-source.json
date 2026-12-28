@@ -6785,10 +6785,7 @@
       "options": {},
       "writers": {
         "mathml": {
-          "error": {
-            "raises": "Plurimath::Math::ParseError",
-            "raisedIn": "render"
-          }
+          "value": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
         }
       }
     },
@@ -6828,10 +6825,7 @@
       "options": {},
       "writers": {
         "mathml": {
-          "error": {
-            "raises": "Plurimath::Math::ParseError",
-            "raisedIn": "render"
-          }
+          "value": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
         }
       }
     },
@@ -6871,10 +6865,7 @@
       "options": {},
       "writers": {
         "mathml": {
-          "error": {
-            "raises": "Plurimath::Math::ParseError",
-            "raisedIn": "render"
-          }
+          "value": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
         }
       }
     },
@@ -6914,10 +6905,7 @@
       "options": {},
       "writers": {
         "mathml": {
-          "error": {
-            "raises": "Plurimath::Math::ParseError",
-            "raisedIn": "render"
-          }
+          "value": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
         }
       }
     },
@@ -6957,10 +6945,7 @@
       "options": {},
       "writers": {
         "mathml": {
-          "error": {
-            "raises": "Plurimath::Math::ParseError",
-            "raisedIn": "render"
-          }
+          "value": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
         }
       }
     },
@@ -7000,10 +6985,7 @@
       "options": {},
       "writers": {
         "mathml": {
-          "error": {
-            "raises": "Plurimath::Math::ParseError",
-            "raisedIn": "render"
-          }
+          "value": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
         }
       }
     },
@@ -7043,10 +7025,7 @@
       "options": {},
       "writers": {
         "mathml": {
-          "error": {
-            "raises": "Plurimath::Math::ParseError",
-            "raisedIn": "render"
-          }
+          "value": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
         }
       }
     },
@@ -7086,10 +7065,7 @@
       "options": {},
       "writers": {
         "mathml": {
-          "error": {
-            "raises": "Plurimath::Math::ParseError",
-            "raisedIn": "render"
-          }
+          "value": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
         }
       }
     },
@@ -7169,10 +7145,7 @@
       "options": {},
       "writers": {
         "mathml": {
-          "error": {
-            "raises": "Plurimath::Math::ParseError",
-            "raisedIn": "render"
-          }
+          "value": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
         }
       }
     },
@@ -7212,10 +7185,7 @@
       "options": {},
       "writers": {
         "mathml": {
-          "error": {
-            "raises": "Plurimath::Math::ParseError",
-            "raisedIn": "render"
-          }
+          "value": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
         }
       }
     },
@@ -7255,10 +7225,7 @@
       "options": {},
       "writers": {
         "mathml": {
-          "error": {
-            "raises": "Plurimath::Math::ParseError",
-            "raisedIn": "render"
-          }
+          "value": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
         }
       }
     },
@@ -7378,10 +7345,7 @@
       "options": {},
       "writers": {
         "mathml": {
-          "error": {
-            "raises": "Plurimath::Math::ParseError",
-            "raisedIn": "render"
-          }
+          "value": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
         }
       }
     },
@@ -7501,10 +7465,7 @@
       "options": {},
       "writers": {
         "mathml": {
-          "error": {
-            "raises": "Plurimath::Math::ParseError",
-            "raisedIn": "render"
-          }
+          "value": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
         }
       }
     },
@@ -7544,10 +7505,7 @@
       "options": {},
       "writers": {
         "mathml": {
-          "error": {
-            "raises": "Plurimath::Math::ParseError",
-            "raisedIn": "render"
-          }
+          "value": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
         }
       }
     },
@@ -7670,10 +7628,7 @@
       "options": {},
       "writers": {
         "mathml": {
-          "error": {
-            "raises": "Plurimath::Math::ParseError",
-            "raisedIn": "render"
-          }
+          "value": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
         }
       }
     },
@@ -7919,10 +7874,7 @@
       "options": {},
       "writers": {
         "mathml": {
-          "error": {
-            "raises": "Plurimath::Math::ParseError",
-            "raisedIn": "render"
-          }
+          "value": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
         }
       }
     },
@@ -7963,10 +7915,7 @@
       "options": {},
       "writers": {
         "mathml": {
-          "error": {
-            "raises": "Plurimath::Math::ParseError",
-            "raisedIn": "render"
-          }
+          "value": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
         }
       }
     },
@@ -8007,10 +7956,7 @@
       "options": {},
       "writers": {
         "mathml": {
-          "error": {
-            "raises": "Plurimath::Math::ParseError",
-            "raisedIn": "render"
-          }
+          "value": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
         }
       }
     },
@@ -8051,10 +7997,7 @@
       "options": {},
       "writers": {
         "mathml": {
-          "error": {
-            "raises": "Plurimath::Math::ParseError",
-            "raisedIn": "render"
-          }
+          "value": "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\" displaystyle=\"true\">\n  <mrow>\n    <munderover>\n      <mo>&#x2211;</mo>\n      <mo>&#x2b1a;</mo>\n      <mo>&#x2b1a;</mo>\n    </munderover>\n    <mrow>\n      <mi>x</mi>\n    </mrow>\n  </mrow>\n</math>\n"
         }
       }
     },

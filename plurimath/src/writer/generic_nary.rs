@@ -275,10 +275,7 @@ fn mathml_mask(
             "munderover"
         }
         .into();
-        if children.len() < 2 {
-            return Err("source_render_error: upper placeholder inserts nil XML child".into());
-        }
-        children.insert(2, el("mo", vec![text("&#x2b1a;")]));
+        ruby_insert(children, 2, el("mo", vec![text("&#x2b1a;")]));
     }
     if extras & 8 != 0 && m.field("parameter_two").is_null() {
         *name = if name == "msup" {
@@ -287,15 +284,11 @@ fn mathml_mask(
             "munderover"
         }
         .into();
-        if children.is_empty() {
-            return Err("source_render_error: lower placeholder inserts nil XML child".into());
-        }
-        children.insert(1, el("mo", vec![text("&#x2b1a;")]));
+        ruby_insert(children, 1, el("mo", vec![text("&#x2b1a;")]));
     }
     if extras & 4 != 0 && ["munderover", "msubsup"].contains(&name.as_str()) {
-        if children.len() < 3 {
-            return Err("source_render_error: opposite limits select missing XML child".into());
-        }
+        // Core#change_power_base_values reorders [0, 2, 1]; an index the
+        // node lacks reads nil, and XmlNode#replace_nodes drops nil.
         *children = [0, 2, 1]
             .iter()
             .filter_map(|i| children.get(*i).cloned())
@@ -331,6 +324,12 @@ fn mathml_mask(
         _ => {}
     }
     Ok(())
+}
+// Core#set_place_holder inserts into the node's child Array; an index past
+// the end pads with nil, which XmlNode#replace_nodes drops, so the node
+// lands at the end of a shorter Array.
+fn ruby_insert(children: &mut Vec<Xml>, index: usize, node: Xml) {
+    children.insert(index.min(children.len()), node);
 }
 pub(super) fn xml(m: &Model, f: &str, ctx: &WriterContext) -> Result<Vec<Xml>, String> {
     let a = m.field("parameter_one");

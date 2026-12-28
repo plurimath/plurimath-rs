@@ -273,6 +273,14 @@ fn padded_omml(m: &Model, ctx: &WriterContext) -> Result<Vec<Xml>, String> {
         _ => return Err("source_render_error: Mpadded options have no map method".into()),
     };
     for (key, value) in pairs {
+        // Only the three metrics carry a zero tag: Mpadded#phant_pr skips a
+        // key ZERO_TAGS does not name (lspace, rspace, voffset) before it
+        // sends match? to the value.
+        let tag = match &key {
+            RubyValue::Symbol(key) => data()["zero_tags"][key.as_str()].as_str(),
+            _ => None,
+        };
+        let Some(tag) = tag else { continue };
         let raw = match &value {
             RubyValue::String(s) => s,
             _ => return Err("source_render_error: Mpadded option has no match? method".into()),
@@ -280,15 +288,7 @@ fn padded_omml(m: &Model, ctx: &WriterContext) -> Result<Vec<Xml>, String> {
         if !raw.bytes().any(|c| (b'1'..=b'9').contains(&c))
             && raw.bytes().any(|c| c.is_ascii_digit())
         {
-            // Only the three metrics carry a zero tag: Mpadded#phant_pr
-            // skips a key ZERO_TAGS does not name (lspace, rspace, voffset).
-            let tag = match &key {
-                RubyValue::Symbol(key) => data()["zero_tags"][key.as_str()].as_str(),
-                _ => None,
-            };
-            if let Some(tag) = tag {
-                properties.push(attrs(tag, vec![("m:val".into(), "on".into())], vec![]));
-            }
+            properties.push(attrs(tag, vec![("m:val".into(), "on".into())], vec![]));
         }
     }
     let mut children = vec![];
