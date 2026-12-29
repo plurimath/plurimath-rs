@@ -81,6 +81,28 @@ fn maction_selects_its_shown_child_like_the_ruby_oracle() {
 }
 
 #[test]
+fn semantics_annotation_xml_reads_its_content_as_text() {
+    let symbol =
+        |value: &str| json!({"class": "Math::Symbols::Symbol", "fields": {"value": value}});
+    let model = parse(
+        "<math><semantics><mi>x</mi>\
+         <annotation-xml encoding=\"MathML-Content\">\n  <mrow>\n    <mi>a</mi>\n    \
+         <mo>+</mo>\n    <mn>1</mn>\n  </mrow>\n</annotation-xml>\
+         <annotation encoding=\"application/x-tex\">x</annotation></semantics></math>",
+        "mathml",
+        &json!({}),
+    )
+    .unwrap();
+    assert_eq!(
+        model["fields"]["value"][0]["fields"]["parameter_two"],
+        json!([
+            {"annotation": [symbol("x")]},
+            {"annotation-xml": [symbol("a+1")]}
+        ])
+    );
+}
+
+#[test]
 fn html_requires_its_source_markup_grammar() {
     let input = "<html><body><math><mi>x</mi></math></body></html>";
     let error = parse(input, "html", &json!({})).unwrap_err();
