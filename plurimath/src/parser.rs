@@ -620,8 +620,17 @@ fn tx_rule_23(m: &Map<String, Value>, depth: usize) -> Result<Option<Vec<Value>>
 }
 fn tx_rule_24(m: &Map<String, Value>, depth: usize) -> Result<Option<Vec<Value>>, ConversionError> {
     if m.get("binary_class").and_then(Value::as_str) == Some("frac") {
-        let a = unfence(single(tx(&m["base_value"], depth + 1)?));
-        let b = unfence(single(tx(&m["power_value"], depth + 1)?));
+        // A partial frac capture (`frac`, `frac(1)`, `-mfrac+`) omits an
+        // operand; the source Ruby hash yields nil for the absent key, and
+        // Frac accepts nil parameters.
+        let a = match m.get("base_value") {
+            Some(value) => unfence(single(tx(value, depth + 1)?)),
+            None => Value::Null,
+        };
+        let b = match m.get("power_value") {
+            Some(value) => unfence(single(tx(value, depth + 1)?)),
+            None => Value::Null,
+        };
         return Ok(Some(vec![node(
             "Math::Function::Frac",
             json!({"parameter_one":a,"parameter_two":b}),

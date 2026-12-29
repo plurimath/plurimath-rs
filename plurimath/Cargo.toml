@@ -189,6 +189,7 @@ optional = true
 
 [dev-dependencies]
 criterion = "=0.5.1"
+proptest = "=1.12.0"
 
 # The sealed CLDR data, embedded at compile time. The agreement test between
 # the rhoella path and the generated table materializes it into a directory and
