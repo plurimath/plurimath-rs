@@ -222,7 +222,7 @@ fn unary_xml(v: &Value, f: &str, ctx: &WriterContext) -> Result<Vec<Xml>, String
     }
     Ok(out)
 }
-fn attribute_pairs(m: &Model) -> Result<Vec<(String, String)>, String> {
+pub(super) fn attribute_pairs(m: &Model) -> Result<Vec<(String, String)>, String> {
     let value = source_options(m)?;
     match value {
         RubyValue::Nil => Ok(vec![]),
@@ -349,7 +349,7 @@ pub(super) fn xml(m: &Model, f: &str, ctx: &WriterContext) -> Result<Vec<Xml>, S
         "Mpadded" => "mpadded",
         _ => return Err("unported layout XML class".into()),
     };
-    let properties = if m.kind() == "Mpadded" {
+    let properties = if matches!(m.kind(), "Msgroup" | "Scarries" | "Mpadded") {
         attribute_pairs(m)?
     } else {
         vec![]

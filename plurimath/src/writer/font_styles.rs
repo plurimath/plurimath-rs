@@ -167,9 +167,7 @@ fn font_children(v: &Value, ctx: &WriterContext) -> Result<Vec<Xml>, String> {
         // A font style builds the run around the literal itself.
         return Ok(vec![el(
             "m:t",
-            vec![xml_text(&super::leaf_nodes::ms_literal(
-                m.field("parameter_one"),
-            )?)],
+            vec![xml_text(&super::leaf_nodes::ms_literal(&m)?)],
         )]);
     }
     strict_slot_xml(v, "omml", ctx, false)

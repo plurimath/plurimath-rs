@@ -62,9 +62,33 @@ fn ruby_string(v: &Value) -> Result<String, String> {
     use crate::source_values::{decode, to_s, Domain, Profile};
     to_s(&decode(v, Domain::Literal, Profile::Canonical)?)
 }
+// The quote characters an `ms` literal spells: the authored `lquote`/`rquote`
+// when the model carries them, the typographic default otherwise.
+fn ms_quote_value(m: &Model, key: &str) -> Result<Option<String>, String> {
+    let options = m.field("options");
+    if options.is_null() {
+        return Ok(None);
+    }
+    let map = options
+        .as_object()
+        .ok_or("source_render_error: ms options must support lookup")?;
+    match map.get(key) {
+        None | Some(Value::Null) => Ok(None),
+        Some(Value::String(quote)) => Ok(Some(quote.clone())),
+        Some(_) => Err("source_render_error: ms quote must be a String".into()),
+    }
+}
+fn ms_quote(m: &Model, key: &str, default: &str) -> Result<String, String> {
+    Ok(ms_quote_value(m, key)?.unwrap_or_else(|| default.to_string()))
+}
 // The quoted literal of a MathML ms element, as its writer spells it.
-pub(super) fn ms_literal(v: &Value) -> Result<String, String> {
-    Ok(format!("“{}”", ruby_string(v)?))
+pub(super) fn ms_literal(m: &Model) -> Result<String, String> {
+    Ok(format!(
+        "{}{}{}",
+        ms_quote(m, "lquote", "“")?,
+        ruby_string(m.field("parameter_one"))?,
+        ms_quote(m, "rquote", "”")?
+    ))
 }
 pub(super) fn handles(m: &Model) -> bool {
     matches!(
@@ -134,8 +158,18 @@ pub(super) fn text_writer(
             _ => Err("unported Root format".into()),
         },
         "Ms" => match f {
-            "asciimath" => Ok(format!("\"“{}”\"", ruby_string(a)?)),
-            "latex" => Ok(format!("\\text{{“{}”}}", ruby_string(a)?)),
+            "asciimath" => Ok(format!(
+                "\"{}{}{}\"",
+                ms_quote(m, "lquote", "“")?,
+                ruby_string(a)?,
+                ms_quote(m, "rquote", "”")?
+            )),
+            "latex" => Ok(format!(
+                "\\text{{{}{}{}}}",
+                ms_quote(m, "lquote", "“")?,
+                ruby_string(a)?,
+                ms_quote(m, "rquote", "”")?
+            )),
             "html" => html_unary(m, "ms", ctx),
             "unicodemath" => {
                 let node = serde_json::json!({"class":"Math::Function::Text","fields":{"parameter_one":a}});
@@ -221,8 +255,15 @@ pub(super) fn xml(m: &Model, f: &str, ctx: &WriterContext) -> Result<Vec<Xml>, S
         }
         "Ms" => {
             if f == "mathml" {
-                Ok(vec![el(
+                let mut attributes = vec![];
+                for key in ["lquote", "rquote"] {
+                    if let Some(quote) = ms_quote_value(m, key)? {
+                        attributes.push((key.to_string(), quote));
+                    }
+                }
+                Ok(vec![attrs(
                     "ms",
+                    attributes,
                     vec![text(a.as_str().ok_or(
                         "source_render_error: ms XML append requires a String",
                     )?)],
@@ -236,7 +277,7 @@ pub(super) fn xml(m: &Model, f: &str, ctx: &WriterContext) -> Result<Vec<Xml>, S
                             "m:rPr",
                             vec![attrs("m:sty", vec![("m:val".into(), "p".into())], vec![])],
                         ),
-                        el("m:t", vec![text(&ms_literal(a)?)]),
+                        el("m:t", vec![text(&ms_literal(m)?)]),
                     ],
                 )])
             }

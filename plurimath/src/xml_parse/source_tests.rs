@@ -292,3 +292,56 @@ fn current_ruby_facade_recovery_and_scalar_boundaries() {
     }
     assert_eq!(fixture["rows"].as_array().unwrap().len(), 17);
 }
+
+#[test]
+fn reader_keeps_ms_quotes_mstyle_background_and_mstack_geometry() {
+    let parse_mathml = |source: &str| parse(source, "mathml", &json!({})).unwrap();
+    let ms = parse_mathml("<math><ms lquote=\"'\" rquote=\"'\">x</ms></math>");
+    assert_eq!(
+        ms["fields"]["value"][0]["fields"]["options"],
+        json!({"lquote": "'", "rquote": "'"})
+    );
+    let plain = parse_mathml("<math><ms>x</ms></math>");
+    assert!(plain["fields"]["value"][0]["fields"]
+        .get("options")
+        .is_none());
+    let background =
+        parse_mathml("<math><mstyle mathbackground=\"red\"><mi>x</mi></mstyle></math>");
+    let color = &background["fields"]["value"][0];
+    assert_eq!(color["class"], "Math::Function::Color");
+    assert_eq!(color["fields"]["options"], json!({"backgroundcolor": true}));
+    let stack = parse_mathml(
+        "<math><mstack><msrow position=\"1\"><mn>1</mn></msrow>\
+         <msline position=\"1\" length=\"2\"/><msgroup position=\"2\" shift=\"-1\">\
+         <msrow position=\"1\"><mn>3</mn></msrow></msgroup>\
+         <mscarries position=\"2\" location=\"nw\"><mn>4</mn></mscarries></mstack></math>",
+    );
+    let stack = &stack["fields"]["value"][0];
+    assert_eq!(stack["class"], "Math::Function::Stackrel");
+    assert!(stack["fields"].get("options").is_none());
+    let rows = stack["fields"]["parameter_one"]["fields"]["value"]
+        .as_array()
+        .unwrap();
+    assert_eq!(rows[0]["fields"]["options"], json!({"position": 1}));
+    assert_eq!(
+        rows[1]["fields"]["options"],
+        json!({"position": 1, "length": 2})
+    );
+    assert_eq!(
+        rows[2]["fields"]["options"],
+        json!({"position": 2, "shift": -1})
+    );
+    assert_eq!(
+        rows[2]["fields"]["parameter_one"][0]["fields"]["options"],
+        json!({"position": 1})
+    );
+    assert_eq!(
+        rows[3]["fields"]["options"],
+        json!({"position": 2, "location": "nw"})
+    );
+    // A malformed integer spelling is dropped, as mml's Integer cast yields nil.
+    let malformed =
+        parse_mathml("<math><mstack><msrow position=\"abc\"><mn>1</mn></msrow></mstack></math>");
+    let row = &malformed["fields"]["value"][0]["fields"]["parameter_one"];
+    assert!(row["fields"].get("options").is_none());
+}
