@@ -615,6 +615,48 @@ impl Xml {
         if name == "mmultiscripts" {
             return self.multiscripts(id);
         }
+        if name == "maction" {
+            // Translator#maction_to_selected_child: MathML 3 §3.7.1 — the
+            // `selection` attribute (default 1) is the 1-based index of the
+            // child shown; a value that is not all digits, or is outside the
+            // children, falls back to the first child; no children yields nil.
+            enum Child {
+                Element(usize),
+                Text(String),
+            }
+            let mut children: Vec<Child> = Vec::new();
+            for item in &self.row(id).content {
+                match item {
+                    ContentRow::Element(i)
+                        if !matches!(self.name(*i), "malignmark" | "maligngroup") =>
+                    {
+                        children.push(Child::Element(*i))
+                    }
+                    ContentRow::Text(text) | ContentRow::CData(text)
+                        if !text.trim().is_empty() =>
+                    {
+                        children.push(Child::Text(text.clone()))
+                    }
+                    _ => {}
+                }
+            }
+            if children.is_empty() {
+                return Ok(Value::Null);
+            }
+            let raw = self.attr(id, "selection").unwrap_or("").trim();
+            let index = if !raw.is_empty() && raw.bytes().all(|b| b.is_ascii_digit()) {
+                raw.parse::<usize>()
+                    .ok()
+                    .filter(|n| (1..=children.len()).contains(n))
+                    .unwrap_or(1)
+            } else {
+                1
+            };
+            return match children.swap_remove(index - 1) {
+                Child::Element(i) => self.math(i),
+                Child::Text(text) => resolve(&text, false),
+            };
+        }
         let mut values = if matches!(
             name,
             "mfrac"

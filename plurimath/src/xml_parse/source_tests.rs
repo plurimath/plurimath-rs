@@ -22,12 +22,65 @@ fn xml_errors_and_unimplemented_nodes_are_explicit() {
     assert_eq!(malformed["code"], "PARSE_ERROR");
     assert_eq!(malformed["byte_offset"], 0);
     let incomplete = parse(
-        "<math><maction><mi>x</mi></maction></math>",
+        "<math><apply><ci>x</ci></apply></math>",
         "mathml",
         &json!({}),
     )
     .unwrap_err();
     assert_eq!(incomplete["code"], "INCOMPLETE_XML_TRANSLATION");
+}
+
+#[test]
+fn maction_selects_its_shown_child_like_the_ruby_oracle() {
+    let shown = |source: &str| {
+        let model = parse(source, "mathml", &json!({})).unwrap();
+        match &model["fields"]["value"] {
+            Value::Array(values) if values.len() == 1 => values[0].clone(),
+            other => panic!("{source}: {other}"),
+        }
+    };
+    let symbol =
+        |name: &str| json!({"class": "Math::Symbols::Symbol", "fields": {"value": name}});
+    // selection defaults to 1; a non-digit, zero or out-of-range value falls
+    // back to the first child; whitespace around the digits is stripped.
+    assert_eq!(
+        shown("<math><maction><mi>x</mi><mi>y</mi></maction></math>"),
+        symbol("x")
+    );
+    assert_eq!(
+        shown("<math><maction selection=\"2\"><mi>x</mi><mi>y</mi></maction></math>"),
+        symbol("y")
+    );
+    assert_eq!(
+        shown("<math><maction selection=\"0\"><mi>x</mi><mi>y</mi></maction></math>"),
+        symbol("x")
+    );
+    assert_eq!(
+        shown("<math><maction selection=\"99\"><mi>x</mi><mi>y</mi></maction></math>"),
+        symbol("x")
+    );
+    assert_eq!(
+        shown("<math><maction selection=\"abc\"><mi>x</mi><mi>y</mi></maction></math>"),
+        symbol("x")
+    );
+    assert_eq!(
+        shown("<math><maction selection=\" 2 \"><mi>x</mi><mi>y</mi></maction></math>"),
+        symbol("y")
+    );
+    // malignmark and maligngroup are not children; text children count.
+    assert_eq!(
+        shown(
+            "<math><maction selection=\"2\"><mi>x</mi><malignmark/><mi>y</mi></maction></math>"
+        ),
+        symbol("y")
+    );
+    assert_eq!(
+        shown("<math><maction selection=\"2\"><mi>x</mi>tail<mi>y</mi></maction></math>"),
+        symbol("tail")
+    );
+    // No children yields nil: the formula is empty.
+    let empty = parse("<math><maction></maction></math>", "mathml", &json!({})).unwrap();
+    assert_eq!(empty["fields"]["value"], json!([]));
 }
 
 #[test]
