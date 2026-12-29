@@ -632,9 +632,7 @@ impl Xml {
                     {
                         children.push(Child::Element(*i))
                     }
-                    ContentRow::Text(text) | ContentRow::CData(text)
-                        if !text.trim().is_empty() =>
-                    {
+                    ContentRow::Text(text) | ContentRow::CData(text) if !text.trim().is_empty() => {
                         children.push(Child::Text(text.clone()))
                     }
                     _ => {}
