@@ -77,7 +77,7 @@ serde = "1.0"
 serde_json = { version = "1.0", features = ["arbitrary_precision", "preserve_order", "unbounded_depth", "raw_value"] }
 
 [dependencies.magnus]
-version = "0.9"
+version = "0.9.5"
 optional = true
 
 [dependencies.pyo3]
