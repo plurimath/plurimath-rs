@@ -39,8 +39,7 @@ fn maction_selects_its_shown_child_like_the_ruby_oracle() {
             other => panic!("{source}: {other}"),
         }
     };
-    let symbol =
-        |name: &str| json!({"class": "Math::Symbols::Symbol", "fields": {"value": name}});
+    let symbol = |name: &str| json!({"class": "Math::Symbols::Symbol", "fields": {"value": name}});
     // selection defaults to 1; a non-digit, zero or out-of-range value falls
     // back to the first child; whitespace around the digits is stripped.
     assert_eq!(
@@ -69,9 +68,7 @@ fn maction_selects_its_shown_child_like_the_ruby_oracle() {
     );
     // malignmark and maligngroup are not children; text children count.
     assert_eq!(
-        shown(
-            "<math><maction selection=\"2\"><mi>x</mi><malignmark/><mi>y</mi></maction></math>"
-        ),
+        shown("<math><maction selection=\"2\"><mi>x</mi><malignmark/><mi>y</mi></maction></math>"),
         symbol("y")
     );
     assert_eq!(
