@@ -502,15 +502,14 @@ impl Xml {
         let mut text = String::new();
         for child in &self.row(id).content {
             match child {
-                ContentRow::Text(s) | ContentRow::CData(s) => {
+                ContentRow::Text(s) | ContentRow::CData(s)
                     if !s
                         .trim_matches(|c| {
                             matches!(c, ' ' | '\t' | '\n' | '\r' | '\u{b}' | '\u{c}' | '\0')
                         })
-                        .is_empty()
-                    {
-                        text.push_str(s);
-                    }
+                        .is_empty() =>
+                {
+                    text.push_str(s);
                 }
                 ContentRow::Element(i)
                     if (self.ns(*i).is_empty() || self.ns(*i) == MATHML)
