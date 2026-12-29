@@ -17,6 +17,221 @@ pub mod stage;
 const MATHML: &str = "http://www.w3.org/1998/Math/MathML";
 const OMML: &str = "http://schemas.openxmlformats.org/officeDocument/2006/math";
 const WORD: &str = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+
+/// The MathML element names the mml V4 model maps as children of its generic
+/// presentation classes (`Mml::V4::CommonElements`, shared by `Math`,
+/// `Mrow`, `Mtd`, ...). The Ruby reader drops any element not in its model's
+/// mapping — with its whole subtree — at parse time (mml 2.4.24).
+const MATHML_ELEMENTS: &[&str] = &[
+    "a",
+    "abs",
+    "and",
+    "annotation",
+    "annotation-xml",
+    "apply",
+    "approx",
+    "arccos",
+    "arccosh",
+    "arccot",
+    "arccoth",
+    "arccsc",
+    "arccsch",
+    "arcsec",
+    "arcsech",
+    "arcsin",
+    "arcsinh",
+    "arctan",
+    "arctanh",
+    "arg",
+    "bind",
+    "bvar",
+    "card",
+    "cartesianproduct",
+    "cbytes",
+    "ceiling",
+    "cerror",
+    "ci",
+    "cn",
+    "codomain",
+    "complexes",
+    "compose",
+    "condition",
+    "conjugate",
+    "cos",
+    "cosh",
+    "cot",
+    "coth",
+    "cs",
+    "csc",
+    "csch",
+    "csymbol",
+    "curl",
+    "declare",
+    "degree",
+    "determinant",
+    "diff",
+    "divergence",
+    "divide",
+    "domain",
+    "domainofapplication",
+    "emptyset",
+    "eq",
+    "equivalent",
+    "eulergamma",
+    "exists",
+    "exp",
+    "exponentiale",
+    "factorial",
+    "factorof",
+    "false",
+    "floor",
+    "fn",
+    "forall",
+    "gcd",
+    "geq",
+    "grad",
+    "gt",
+    "ident",
+    "image",
+    "imaginary",
+    "imaginaryi",
+    "implies",
+    "in",
+    "infinity",
+    "int",
+    "integers",
+    "intersect",
+    "interval",
+    "inverse",
+    "lambda",
+    "laplacian",
+    "lcm",
+    "leq",
+    "limit",
+    "list",
+    "ln",
+    "log",
+    "logbase",
+    "lowlimit",
+    "lt",
+    "maction",
+    "maligngroup",
+    "malignmark",
+    "matrix",
+    "matrixrow",
+    "max",
+    "mean",
+    "median",
+    "menclose",
+    "merror",
+    "mfenced",
+    "mfrac",
+    "mfraction",
+    "mglyph",
+    "mi",
+    "min",
+    "minus",
+    "mlongdiv",
+    "mmultiscripts",
+    "mn",
+    "mo",
+    "mode",
+    "moment",
+    "momentabout",
+    "mover",
+    "mpadded",
+    "mphantom",
+    "mroot",
+    "mrow",
+    "ms",
+    "mscarries",
+    "mscarry",
+    "msgroup",
+    "msline",
+    "mspace",
+    "msqrt",
+    "msrow",
+    "mstack",
+    "mstyle",
+    "msub",
+    "msubsup",
+    "msup",
+    "mtable",
+    "mtext",
+    "munder",
+    "munderover",
+    "naturalnumbers",
+    "neq",
+    "none",
+    "not",
+    "notanumber",
+    "notin",
+    "notprsubset",
+    "notsubset",
+    "or",
+    "otherwise",
+    "outerproduct",
+    "partialdiff",
+    "pi",
+    "piece",
+    "piecewise",
+    "plus",
+    "power",
+    "primes",
+    "product",
+    "prsubset",
+    "quotient",
+    "rationals",
+    "real",
+    "reals",
+    "reln",
+    "rem",
+    "root",
+    "scalarproduct",
+    "sdev",
+    "sec",
+    "sech",
+    "selector",
+    "semantics",
+    "sep",
+    "set",
+    "setdiff",
+    "share",
+    "sin",
+    "sinh",
+    "subset",
+    "sum",
+    "tan",
+    "tanh",
+    "tendsto",
+    "times",
+    "transpose",
+    "true",
+    "union",
+    "uplimit",
+    "variance",
+    "vector",
+    "vectorproduct",
+    "xor",
+];
+
+/// The child elements the mml V4 class for `parent` maps. Most presentation
+/// classes map [`MATHML_ELEMENTS`]; the matrix classes, `mmultiscripts`, the
+/// token elements and the leaf elements map narrower sets, and the document
+/// root is always read as `Mml::V4::Math` whatever its tag.
+fn mathml_child_mapped(parent: &str, child: &str) -> bool {
+    match parent {
+        "mtable" => matches!(child, "mtr" | "mlabeledtr"),
+        "mtr" | "mlabeledtr" => child == "mtd",
+        "mmultiscripts" => child == "mprescripts" || MATHML_ELEMENTS.binary_search(&child).is_ok(),
+        "mi" | "mn" | "mo" | "mtext" => matches!(child, "malignmark" | "mglyph"),
+        "maligngroup" | "malignmark" | "mglyph" | "mprescripts" | "msline" | "mspace" | "none" => {
+            false
+        }
+        _ => MATHML_ELEMENTS.binary_search(&child).is_ok(),
+    }
+}
+
 fn tables() -> &'static Value {
     static DATA: OnceLock<Value> = OnceLock::new();
     DATA.get_or_init(|| {
@@ -452,10 +667,11 @@ impl Xml {
         }
     }
     fn attr(&self, id: usize, name: &str) -> Option<&str> {
-        let namespace = if self.ns(id).is_empty() || self.ns(id) == MATHML {
-            ""
+        let element = self.ns(id);
+        let namespace = if element == OMML || element == WORD {
+            element
         } else {
-            self.ns(id)
+            ""
         };
         self.row(id)
             .attributes
@@ -511,10 +727,7 @@ impl Xml {
                 {
                     text.push_str(s);
                 }
-                ContentRow::Element(i)
-                    if (self.ns(*i).is_empty() || self.ns(*i) == MATHML)
-                        && self.name(*i) != "math" =>
-                {
+                ContentRow::Element(i) if self.mml_child(id, *i) => {
                     text.push_str(&self.text_content(*i));
                 }
                 _ => {}
@@ -522,13 +735,33 @@ impl Xml {
         }
         text
     }
+    // Whether the Ruby reader keeps the child element in the mml model: its
+    // parent class maps the name, and a prefixed element must sit in the
+    // MathML namespace or the parent element's namespace (lutaml adopts an
+    // out-of-namespace document as an alias). Unprefixed elements match by
+    // local name whatever their default namespace.
+    fn mml_child(&self, parent: usize, child: usize) -> bool {
+        let class = if parent == 0 {
+            "math"
+        } else {
+            self.name(parent)
+        };
+        if !mathml_child_mapped(class, self.name(child)) {
+            return false;
+        }
+        if self.row(child).name.prefix.is_none() {
+            return true;
+        }
+        let namespace = self.ns(child);
+        namespace == MATHML || (!self.ns(parent).is_empty() && namespace == self.ns(parent))
+    }
     fn math_positions(&self, id: usize) -> Result<Vec<Value>, Value> {
         let mut values = Vec::new();
         for child in &self.row(id).content {
             match child {
                 ContentRow::Element(i)
-                    if (self.ns(*i).is_empty() || self.ns(*i) == MATHML)
-                        && !matches!(self.name(*i), "malignmark" | "maligngroup" | "math") =>
+                    if self.mml_child(id, *i)
+                        && !matches!(self.name(*i), "malignmark" | "maligngroup") =>
                 {
                     values.push(self.math(*i)?)
                 }
@@ -554,12 +787,7 @@ impl Xml {
         let mut values = Vec::new();
         for child in &self.row(id).content {
             let value = match child {
-                ContentRow::Element(i)
-                    if (self.ns(*i).is_empty() || self.ns(*i) == MATHML)
-                        && self.name(*i) != "math" =>
-                {
-                    self.math(*i)?
-                }
+                ContentRow::Element(i) if self.mml_child(id, *i) => self.math(*i)?,
                 ContentRow::Text(s) | ContentRow::CData(s) if !s.trim().is_empty() => {
                     resolve(s, false)?
                 }
@@ -570,6 +798,29 @@ impl Xml {
             }
         }
         Ok(values)
+    }
+    // `Translator#math_to_formula`: nary pairing, the display flag and a lone
+    // `<mstyle>` unwrap around the Math container's children. The Ruby
+    // reader reads the document root as `Mml::V4::Math` whatever its tag.
+    fn math_formula(&self, id: usize, values: Vec<Value>) -> Value {
+        let mut values = nary_pair(values);
+        let mut display = self.attr(id, "display") != Some("false");
+        // plurimath#477 output carries displaystyle on <math> itself.
+        if let Some(style) = self.attr(id, "displaystyle").filter(|s| !s.is_empty()) {
+            display = style != "false";
+        }
+        if values.len() == 1 && kind(&values[0]) == "Mstyle" {
+            display = values[0]["fields"]["displaystyle"]
+                .as_bool()
+                .unwrap_or(true);
+            values = values[0]["fields"]["value"]
+                .as_array()
+                .cloned()
+                .unwrap_or_default();
+        }
+        let mut result = formula(values);
+        result["fields"]["displaystyle"] = json!(display);
+        result
     }
     fn math(&self, id: usize) -> Result<Value, Value> {
         let name = self.name(id);
@@ -654,7 +905,8 @@ impl Xml {
             for item in &self.row(id).content {
                 match item {
                     ContentRow::Element(i)
-                        if !matches!(self.name(*i), "malignmark" | "maligngroup") =>
+                        if self.mml_child(id, *i)
+                            && !matches!(self.name(*i), "malignmark" | "maligngroup") =>
                     {
                         children.push(Child::Element(*i))
                     }
@@ -699,26 +951,7 @@ impl Xml {
         };
         let at = |index: usize| values.get(index).cloned().unwrap_or(Value::Null);
         let value = match name {
-            "math" => {
-                values = nary_pair(values);
-                let mut display = self.attr(id, "display") != Some("false");
-                // plurimath#477 output carries displaystyle on <math> itself.
-                if let Some(style) = self.attr(id, "displaystyle").filter(|s| !s.is_empty()) {
-                    display = style != "false";
-                }
-                if values.len() == 1 && kind(&values[0]) == "Mstyle" {
-                    display = values[0]["fields"]["displaystyle"]
-                        .as_bool()
-                        .unwrap_or(true);
-                    values = values[0]["fields"]["value"]
-                        .as_array()
-                        .cloned()
-                        .unwrap_or_default();
-                }
-                let mut result = formula(values);
-                result["fields"]["displaystyle"] = json!(display);
-                result
-            }
+            "math" => self.math_formula(id, values),
             "mrow" => {
                 let intent = self.attr(id, "intent").filter(|s| !s.is_empty());
                 if intent.is_some_and(|i| i.starts_with(":") || i.contains("uncertainty")) {
@@ -830,7 +1063,7 @@ impl Xml {
                         {
                             text(v)
                         }
-                        ContentRow::Element(i) => self.math(*i)?,
+                        ContentRow::Element(i) if self.mml_child(id, *i) => self.math(*i)?,
                         _ => Value::Null,
                     };
                     if !value.is_null() {
@@ -941,7 +1174,7 @@ impl Xml {
                 let mut annotations = Vec::new();
                 for tag in ["annotation", "annotation-xml"] {
                     for child in self.children(id) {
-                        if self.name(child) == tag {
+                        if self.name(child) == tag && self.mml_child(id, child) {
                             // `<annotation>` maps its content to `value`;
                             // `<annotation-xml>` is a mixed-content element
                             // with no `value`, so its entry is its content
@@ -978,11 +1211,17 @@ impl Xml {
                     json!({"src":self.attr(id,"src"),"alt":self.attr(id,"alt"),"index":self.attr(id,"index").and_then(|v|v.parse::<i64>().ok())}),
                 ],
             ),
-            _ => {
+            // A mapped element the Translator has no method for (content
+            // MathML: apply, ci, cn, csymbol, pi, ...) is refused like the
+            // gem's `Unknown mml node type`. An element outside the mml
+            // model's mapping never reaches translation — the reader drops
+            // it with its subtree (`mml_child`) — so it yields nil.
+            _ if MATHML_ELEMENTS.binary_search(&name).is_ok() => {
                 return Err(error(format!(
                     "MathML element {name} conversion remains incomplete"
                 )))
             }
+            _ => Value::Null,
         };
         Ok(value)
     }
@@ -1015,6 +1254,9 @@ impl Xml {
         let mut children = Vec::new();
         let mut pre = None;
         for row in self.children(id) {
+            if !self.mml_child(id, row) {
+                continue;
+            }
             if self.name(row) == "mprescripts" {
                 pre = Some(children.len());
                 continue;
@@ -1572,10 +1814,11 @@ pub fn parse(input: &str, format: &str, _options: &Value) -> Result<Value, Value
     }
     let mut result = match format {
         "mathml" => {
-            if xml.name(0) != "math" || (!xml.ns(0).is_empty() && xml.ns(0) != MATHML) {
-                return Err(error("document root is not a MathML math element"));
-            }
-            xml.math(0)?
+            // `Mml::V4::Math` is built from the document root whatever its
+            // tag: the root is the Math container, and its mapped children
+            // are the formula's content.
+            let values = xml.math_children(0)?;
+            xml.math_formula(0, values)
         }
         "omml" => {
             if xml.ns(0) != OMML || !matches!(xml.name(0), "oMath" | "oMathPara") {

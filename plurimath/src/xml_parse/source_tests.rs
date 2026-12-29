@@ -103,6 +103,131 @@ fn semantics_annotation_xml_reads_its_content_as_text() {
 }
 
 #[test]
+fn unknown_elements_are_dropped_like_the_ruby_oracle() {
+    // An element outside the mml model mapping is dropped with its subtree
+    // and contributes nil — <foo>2</foo> leaves the exponent nil.
+    let model = parse(
+        "<math><msup><mn>5</mn><foo>2</foo></msup></math>",
+        "mathml",
+        &json!({}),
+    )
+    .unwrap();
+    let power = &model["fields"]["value"][0];
+    assert_eq!(power["class"], "Math::Function::Power");
+    assert_eq!(power["fields"]["parameter_one"]["fields"]["value"], "5");
+    assert_eq!(power["fields"]["parameter_two"], Value::Null);
+
+    // A dropped element takes no argument position.
+    let model = parse(
+        "<math><mfrac><foo><mn>9</mn></foo><mn>1</mn><mn>2</mn></mfrac></math>",
+        "mathml",
+        &json!({}),
+    )
+    .unwrap();
+    let frac = &model["fields"]["value"][0];
+    assert_eq!(frac["class"], "Math::Function::Frac");
+    assert_eq!(frac["fields"]["parameter_one"]["fields"]["value"], "1");
+    assert_eq!(frac["fields"]["parameter_two"]["fields"]["value"], "2");
+
+    // Elements the mml model does not know (`mtest`) are dropped too.
+    let model = parse("<math><mtest></mtest></math>", "mathml", &json!({})).unwrap();
+    assert_eq!(model["fields"]["value"], json!([]));
+    let model = parse(
+        "<math><msup><mn>5</mn><mtest/></msup></math>",
+        "mathml",
+        &json!({}),
+    )
+    .unwrap();
+    assert_eq!(
+        model["fields"]["value"][0]["fields"]["parameter_two"],
+        Value::Null
+    );
+
+    // Elements the mml model knows but the Translator has no method for
+    // (content MathML) stay refused.
+    for source in ["<math><apply/></math>", "<math><pi/></math>"] {
+        let incomplete = parse(source, "mathml", &json!({})).unwrap_err();
+        assert_eq!(incomplete["code"], "INCOMPLETE_XML_TRANSLATION", "{source}");
+    }
+}
+
+#[test]
+fn the_document_root_is_read_as_math_whatever_its_tag_or_namespace() {
+    let symbol = |name: &str| json!({"class": "Math::Symbols::Symbol", "fields": {"value": name}});
+    // A non-math root is the Math container: its mapped children are read,
+    // and an unmapped child such as a nested <math> is dropped.
+    let model = parse("<page><math><mi>x</mi></math></page>", "mathml", &json!({})).unwrap();
+    assert_eq!(model["class"], "Math::Formula");
+    assert_eq!(model["fields"]["value"], json!([]));
+    let model = parse("<foo><mi>x</mi></foo>", "mathml", &json!({})).unwrap();
+    assert_eq!(model["fields"]["value"], json!([symbol("x")]));
+
+    // The root's namespace is not checked, and a foreign default namespace
+    // still reads its unprefixed children by local name.
+    let model = parse(
+        "<math xmlns=\"http://www.w3.org/1999/xhtml\"><merror><mi>A</mi></merror></math>",
+        "mathml",
+        &json!({}),
+    )
+    .unwrap();
+    assert_eq!(
+        model["fields"]["value"][0]["class"],
+        "Math::Function::Merror"
+    );
+    let model = parse(
+        "<math xmlns=\"http://www.w3.org/2010/Math/MathML\"><mi>x</mi></math>",
+        "mathml",
+        &json!({}),
+    )
+    .unwrap();
+    assert_eq!(model["fields"]["value"], json!([symbol("x")]));
+}
+
+#[test]
+fn child_mappings_and_prefixed_children_follow_the_mml_model() {
+    // Prefixed elements match in the MathML namespace or the document's
+    // namespace; any other namespace is skipped.
+    let model = parse(
+        "<math xmlns=\"http://example.com\"><q:mi xmlns:q=\"http://example.com\">x</q:mi></math>",
+        "mathml",
+        &json!({}),
+    )
+    .unwrap();
+    assert_eq!(model["fields"]["value"][0]["fields"]["value"], "x");
+    let model = parse(
+        "<math><q:mi xmlns:q=\"urn:x\">x</q:mi></math>",
+        "mathml",
+        &json!({}),
+    )
+    .unwrap();
+    assert_eq!(model["fields"]["value"], json!([]));
+
+    // Each mml class maps only its own children: mtable holds rows, a row
+    // holds cells, and a bare token inside mtable is dropped.
+    let model = parse(
+        "<math><mtable><mi>x</mi></mtable></math>",
+        "mathml",
+        &json!({}),
+    )
+    .unwrap();
+    assert_eq!(
+        model["fields"]["value"][0]["class"],
+        "Math::Function::Table"
+    );
+    assert_eq!(model["fields"]["value"][0]["fields"]["value"], json!([]));
+    let model = parse(
+        "<math><mtable><mtr><mtd><mi>x</mi></mtd></mtr></mtable></math>",
+        "mathml",
+        &json!({}),
+    )
+    .unwrap();
+    assert_eq!(
+        model["fields"]["value"][0]["fields"]["value"][0]["class"],
+        "Math::Function::Tr"
+    );
+}
+
+#[test]
 fn html_requires_its_source_markup_grammar() {
     let input = "<html><body><math><mi>x</mi></math></body></html>";
     let error = parse(input, "html", &json!({})).unwrap_err();
