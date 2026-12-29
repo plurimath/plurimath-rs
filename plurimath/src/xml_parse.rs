@@ -496,6 +496,33 @@ impl Xml {
             })
             .collect()
     }
+    // The mixed content's text, in document order: child elements contribute
+    // their own text and whitespace-only text is skipped (Ruby `String#strip`).
+    fn text_content(&self, id: usize) -> String {
+        let mut text = String::new();
+        for child in &self.row(id).content {
+            match child {
+                ContentRow::Text(s) | ContentRow::CData(s) => {
+                    if !s
+                        .trim_matches(|c| {
+                            matches!(c, ' ' | '\t' | '\n' | '\r' | '\u{b}' | '\u{c}' | '\0')
+                        })
+                        .is_empty()
+                    {
+                        text.push_str(s);
+                    }
+                }
+                ContentRow::Element(i)
+                    if (self.ns(*i).is_empty() || self.ns(*i) == MATHML)
+                        && self.name(*i) != "math" =>
+                {
+                    text.push_str(&self.text_content(*i));
+                }
+                _ => {}
+            }
+        }
+        text
+    }
     fn math_positions(&self, id: usize) -> Result<Vec<Value>, Value> {
         let mut values = Vec::new();
         for child in &self.row(id).content {
@@ -916,18 +943,19 @@ impl Xml {
                 for tag in ["annotation", "annotation-xml"] {
                     for child in self.children(id) {
                         if self.name(child) == tag {
-                            if tag == "annotation-xml" {
-                                return Err(error(
-                                    "source annotation-xml object identity is not portable",
-                                ));
-                            }
+                            // `<annotation>` maps its content to `value`;
+                            // `<annotation-xml>` is a mixed-content element
+                            // with no `value`, so its entry is its content
+                            // read as text (plurimath#807).
+                            let value = if tag == "annotation-xml" {
+                                self.text_content(child)
+                            } else {
+                                self.direct_text(child)
+                            };
                             let mut entry = Map::new();
                             entry.insert(
                                 tag.into(),
-                                json!([node(
-                                    "Math::Symbols::Symbol",
-                                    json!({"value":self.direct_text(child)})
-                                )]),
+                                json!([node("Math::Symbols::Symbol", json!({"value":value}))]),
                             );
                             annotations.push(Value::Object(entry));
                         }
