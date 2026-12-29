@@ -42,19 +42,23 @@ pub(super) fn text(m: &Model, f: &str, ctx: &super::WriterContext) -> Result<Str
                 String::new()
             }
         ),
-        "latex" => format!(
-            "{{\\color{{{}}} {}}}",
-            if present(a) {
+        "latex" => {
+            let first = if present(a) {
                 color(m, ctx)?
             } else {
                 String::new()
-            },
-            if present(b) {
+            };
+            let second = if present(b) {
                 child(b, f, ctx)?
             } else {
                 String::new()
+            };
+            if bg {
+                format!("\\colorbox{{{first}}}{{{second}}}")
+            } else {
+                format!("{{\\color{{{first}}} {second}}}")
             }
-        ),
+        }
         "html" => format!(
             "{}{}",
             if present(a) {

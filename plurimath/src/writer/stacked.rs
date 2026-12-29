@@ -187,7 +187,11 @@ fn decimal_hex(mut digits: String) -> String {
 pub(super) fn xml(m: &Model, f: &str, ctx: &WriterContext) -> Result<Vec<Xml>, String> {
     match m.kind() {
         "Msline" => Ok(if f == "mathml" {
-            vec![el("msline", vec![])]
+            vec![attrs(
+                "msline",
+                super::layout_nodes::attribute_pairs(m)?,
+                vec![],
+            )]
         } else {
             vec![]
         }),

@@ -24,6 +24,51 @@ fn tables() -> &'static Value {
             .expect("source XML tables")
     })
 }
+// Lutaml's `Integer` cast, which the mml element models use for their integer
+// attributes: an octal spelling, a decimal or exponential float truncated, or
+// an `Integer(value, 10)` parse; anything else is nil.
+fn mml_integer(text: &str) -> Option<i64> {
+    if text.len() > 1
+        && text.starts_with('0')
+        && text[1..].chars().all(|c| c.is_ascii_digit() && c < '8')
+    {
+        return i64::from_str_radix(&text[1..], 8).ok();
+    }
+    let bytes = text.as_bytes();
+    let mut i = 0;
+    if bytes.first() == Some(&b'-') {
+        i = 1;
+    }
+    let digits_start = i;
+    while bytes.get(i).is_some_and(u8::is_ascii_digit) {
+        i += 1;
+    }
+    if i > digits_start {
+        if bytes.get(i) == Some(&b'.') && bytes.get(i + 1).is_some_and(u8::is_ascii_digit) {
+            i += 1;
+            while bytes.get(i).is_some_and(u8::is_ascii_digit) {
+                i += 1;
+            }
+        }
+        if matches!(bytes.get(i), Some(b'e' | b'E')) {
+            let mut j = i + 1;
+            if bytes.get(j) == Some(&b'-') {
+                j += 1;
+            }
+            let exponent_start = j;
+            while bytes.get(j).is_some_and(u8::is_ascii_digit) {
+                j += 1;
+            }
+            if j > exponent_start {
+                i = j;
+            }
+        }
+        if i == bytes.len() {
+            return text.parse::<f64>().ok().map(|value| value.trunc() as i64);
+        }
+    }
+    text.trim().parse::<i64>().ok()
+}
 fn error(message: impl ToString) -> Value {
     json!({"code":"INCOMPLETE_XML_TRANSLATION","message":message.to_string(),"byte_offset":0,"offset_policy":"source-xml-parser-zero"})
 }
@@ -433,6 +478,7 @@ impl Xml {
     // MathML <mstyle>, and the styled <mrow> plurimath#477 emits instead.
     fn mstyle(&self, id: usize, values: Vec<Value>) -> Value {
         let color = self.attr(id, "mathcolor").filter(|s| !s.is_empty());
+        let background = self.attr(id, "mathbackground").filter(|s| !s.is_empty());
         let variant = self.attr(id, "mathvariant").unwrap_or("");
         let content = wrap(values.clone());
         let content = if let Some(color) = color {
@@ -440,9 +486,16 @@ impl Xml {
         } else {
             content
         };
+        let content = if let Some(background) = background {
+            let mut background = function("Color", vec![text(background), content]);
+            background["fields"]["options"] = json!({"backgroundcolor": true});
+            background
+        } else {
+            content
+        };
         if tables()["MATHML_FONT_STYLES"][variant].is_string() {
             font(content, variant)
-        } else if color.is_some() {
+        } else if color.is_some() || background.is_some() {
             content
         } else {
             node(
@@ -464,6 +517,19 @@ impl Xml {
                 a.name.local == name && a.name.namespace.as_deref().unwrap_or("") == namespace
             })
             .map(|a| a.value.as_str())
+    }
+    // An authored integer geometry attribute; the mml model yields nil for a
+    // value that is not an integer, so a malformed spelling is dropped.
+    fn int_attr(&self, id: usize, name: &str) -> Option<i64> {
+        self.attr(id, name).and_then(mml_integer)
+    }
+    fn int_options(&self, id: usize, keys: &[&str]) -> Map<String, Value> {
+        keys.iter()
+            .filter_map(|key| {
+                self.int_attr(id, key)
+                    .map(|value| ((*key).to_owned(), json!(value)))
+            })
+            .collect()
     }
     fn children(&self, id: usize) -> Vec<usize> {
         self.row(id)
@@ -580,14 +646,24 @@ impl Xml {
                 "mtext" => math_text(&value),
                 "ms" => {
                     let value = self.ms_text(id);
-                    Ok(function(
+                    let mut result = function(
                         "Ms",
                         vec![if value.is_empty() {
                             Value::Null
                         } else {
                             json!(value)
                         }],
-                    ))
+                    );
+                    let mut options = Map::new();
+                    for key in ["lquote", "rquote"] {
+                        if let Some(quote) = self.attr(id, key) {
+                            options.insert(key.into(), json!(quote));
+                        }
+                    }
+                    if !options.is_empty() {
+                        result["fields"]["options"] = json!(options);
+                    }
+                    Ok(result)
                 }
                 "mi" if value.is_empty() => Ok(Value::Null),
                 _ => {
@@ -813,10 +889,21 @@ impl Xml {
                 if values.is_empty() {
                     Value::Null
                 } else {
-                    formula(values)
+                    let mut row = formula(values);
+                    if let Some(position) = self.int_attr(id, "position") {
+                        row["fields"]["options"] = json!({"position": position});
+                    }
+                    row
                 }
             }
-            "msline" => function("Msline", vec![wrap(values)]),
+            "msline" => {
+                let mut result = function("Msline", vec![wrap(values)]);
+                let options = self.int_options(id, &["position", "length"]);
+                if !options.is_empty() {
+                    result["fields"]["options"] = json!(options);
+                }
+                result
+            }
             "msgroup" => {
                 let mut content = Vec::new();
                 for item in &self.row(id).content {
@@ -837,10 +924,25 @@ impl Xml {
                         content.push(value);
                     }
                 }
-                function("Msgroup", vec![json!(content)])
+                let mut result = function("Msgroup", vec![json!(content)]);
+                let options = self.int_options(id, &["position", "shift"]);
+                if !options.is_empty() {
+                    result["fields"]["options"] = json!(options);
+                }
+                result
             }
             "mlongdiv" => function("Longdiv", vec![json!(values)]),
-            "mscarries" => function("Scarries", vec![wrap(values)]),
+            "mscarries" => {
+                let mut result = function("Scarries", vec![wrap(values)]);
+                let mut options = self.int_options(id, &["position"]);
+                if let Some(location) = self.attr(id, "location") {
+                    options.insert("location".into(), json!(location));
+                }
+                if !options.is_empty() {
+                    result["fields"]["options"] = json!(options);
+                }
+                result
+            }
             "menclose" => function(
                 "Menclose",
                 vec![
