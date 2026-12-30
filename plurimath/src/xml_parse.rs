@@ -893,8 +893,12 @@ impl Xml {
         if matches!(name, "mi" | "mo" | "mn" | "mtext" | "ms") {
             let value = self.direct_text(id);
             return match name {
-                "mn" => Ok(number(&value)),
-                "mtext" => math_text(&value),
+                "mn" => Ok(font(
+                    number(&value),
+                    self.attr(id, "mathvariant").unwrap_or(""),
+                )),
+                "mtext" => math_text(&value)
+                    .map(|text| font(text, self.attr(id, "mathvariant").unwrap_or(""))),
                 "ms" => {
                     let value = self.ms_text(id);
                     let mut result = function(
@@ -914,7 +918,7 @@ impl Xml {
                     if !options.is_empty() {
                         result["fields"]["options"] = json!(options);
                     }
-                    Ok(result)
+                    Ok(font(result, self.attr(id, "mathvariant").unwrap_or("")))
                 }
                 "mi" if value.is_empty() => Ok(Value::Null),
                 _ => {
@@ -1219,9 +1223,8 @@ impl Xml {
                             .unwrap_or(Value::Null),
                     ],
                 );
-                result["fields"]["options"] = self
-                    .attr(id, "separators")
-                    .map_or(json!({}), |s| json!({"separators":s}));
+                result["fields"]["options"] =
+                    json!({"separators": self.attr(id, "separators").unwrap_or(",")});
                 result
             }
             "mtd" => function("Td", vec![json!(values), Value::Null]),

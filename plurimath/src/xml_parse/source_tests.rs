@@ -277,6 +277,114 @@ fn mpadded_keeps_its_authored_spacing_attributes() {
 }
 
 #[test]
+fn token_mathvariant_wraps_mn_mtext_and_ms_like_mi() {
+    let token =
+        |source: &str| parse(source, "mathml", &json!({})).unwrap()["fields"]["value"][0].clone();
+
+    let mn = token("<math><mn mathvariant=\"bold\">123</mn></math>");
+    assert_eq!(mn["class"], "Math::Function::FontStyle::Bold");
+    assert_eq!(mn["fields"]["parameter_two"], "bold");
+    assert_eq!(mn["fields"]["parameter_one"]["class"], "Math::Number");
+    assert_eq!(mn["fields"]["parameter_one"]["fields"]["value"], "123");
+
+    let mtext = token("<math><mtext mathvariant=\"bold-fraktur\">A</mtext></math>");
+    assert_eq!(mtext["class"], "Math::Function::FontStyle::BoldFraktur");
+    assert_eq!(mtext["fields"]["parameter_two"], "bold-fraktur");
+    assert_eq!(
+        mtext["fields"]["parameter_one"]["class"],
+        "Math::Function::Text"
+    );
+    assert_eq!(
+        mtext["fields"]["parameter_one"]["fields"]["parameter_one"],
+        "A"
+    );
+
+    let ms = token("<math><ms mathvariant=\"italic\">abc</ms></math>");
+    assert_eq!(ms["class"], "Math::Function::FontStyle::Italic");
+    assert_eq!(ms["fields"]["parameter_two"], "italic");
+    assert_eq!(ms["fields"]["parameter_one"]["class"], "Math::Function::Ms");
+    assert_eq!(
+        ms["fields"]["parameter_one"]["fields"]["parameter_one"],
+        "abc"
+    );
+
+    // Without a variant, or with one outside the table, the token stays bare.
+    assert_eq!(token("<math><mn>123</mn></math>")["class"], "Math::Number");
+    assert_eq!(
+        token("<math><mtext>A</mtext></math>")["class"],
+        "Math::Function::Text"
+    );
+    assert_eq!(
+        token("<math><ms>abc</ms></math>")["class"],
+        "Math::Function::Ms"
+    );
+    assert_eq!(
+        token("<math><mn mathvariant=\"unknown\">123</mn></math>")["class"],
+        "Math::Number"
+    );
+}
+
+#[test]
+fn mfenced_carries_the_default_comma_separator() {
+    let options = |source: &str| {
+        parse(source, "mathml", &json!({})).unwrap()["fields"]["value"][0]["fields"]["options"]
+            .clone()
+    };
+
+    assert_eq!(
+        options("<math><mfenced><mi>x</mi><mn>1</mn></mfenced></math>"),
+        json!({"separators": ","})
+    );
+    assert_eq!(
+        options("<math><mfenced separators=\"\"><mi>x</mi><mn>1</mn></mfenced></math>"),
+        json!({"separators": ""})
+    );
+    assert_eq!(
+        options("<math><mfenced separators=\";\"><mi>x</mi><mn>1</mn></mfenced></math>"),
+        json!({"separators": ";"})
+    );
+}
+
+#[test]
+fn token_mathvariant_spells_through_the_font_style_writers() {
+    let write =
+        |model: &Value, format: &str| crate::writer::write(model, format, &json!({})).unwrap();
+
+    let mn = parse(
+        "<math><mn mathvariant=\"bold\">123</mn></math>",
+        "mathml",
+        &json!({}),
+    )
+    .unwrap();
+    assert!(write(&mn, "mathml").contains("<mrow mathvariant=\"bold\">"));
+    assert_eq!(write(&mn, "latex"), "\\mathbf{123}");
+    assert_eq!(write(&mn, "asciimath"), "mathbf(123)");
+    assert!(write(&mn, "omml").contains("<m:sty m:val=\"b\"/>"));
+
+    let mtext = parse(
+        "<math><mtext mathvariant=\"bold-fraktur\">A</mtext></math>",
+        "mathml",
+        &json!({}),
+    )
+    .unwrap();
+    assert!(write(&mtext, "mathml").contains("<mrow mathvariant=\"bold-fraktur\">"));
+    let omml = write(&mtext, "omml");
+    assert!(omml.contains("<m:scr m:val=\"fraktur\"/>"));
+    assert!(omml.contains("<m:sty m:val=\"b\"/>"));
+
+    let ms = parse(
+        "<math><ms mathvariant=\"italic\">abc</ms></math>",
+        "mathml",
+        &json!({}),
+    )
+    .unwrap();
+    assert!(write(&ms, "mathml").contains("<mrow mathvariant=\"italic\">"));
+    assert_eq!(write(&ms, "latex"), "\\mathit{\\text{“abc”}}");
+    assert_eq!(write(&ms, "asciimath"), "ii(\"“abc”\")");
+    assert!(write(&ms, "omml").contains("<m:sty m:val=\"i\"/>"));
+}
+
+#[test]
 fn source_text_setter_decodes_its_literal_entity_once() {
     let model = parse(
         "<math><mtext>a&amp;amp;b</mtext></math>",

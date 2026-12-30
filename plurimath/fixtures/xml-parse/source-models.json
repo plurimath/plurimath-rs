@@ -75,7 +75,9 @@
             {
               "class": "Math::Function::Fenced",
               "fields": {
-                "options": {},
+                "options": {
+                  "separators": ","
+                },
                 "parameter_one": {
                   "class": "Math::Symbols::Paren::Lround",
                   "fields": {
