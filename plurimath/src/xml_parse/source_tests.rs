@@ -470,3 +470,45 @@ fn reader_keeps_ms_quotes_mstyle_background_and_mstack_geometry() {
     let row = &malformed["fields"]["value"][0]["fields"]["parameter_one"];
     assert!(row["fields"].get("options").is_none());
 }
+
+#[test]
+fn reader_applies_mathvariant_to_mn_mtext_and_ms() {
+    let token =
+        |source: &str| parse(source, "mathml", &json!({})).unwrap()["fields"]["value"][0].clone();
+    let text = json!({
+        "class": "Math::Function::Text",
+        "fields": {"parameter_one": "A", "lang": null}
+    });
+    assert_eq!(
+        token("<math><mtext mathvariant=\"bold-fraktur\">A</mtext></math>"),
+        json!({
+            "class": "Math::Function::FontStyle::BoldFraktur",
+            "fields": {"parameter_one": text, "parameter_two": "bold-fraktur"}
+        })
+    );
+    let number = json!({
+        "class": "Math::Number",
+        "fields": {"base": null, "mini_sub_sized": false, "mini_sup_sized": false, "value": "1"}
+    });
+    assert_eq!(
+        token("<math><mn mathvariant=\"bold\">1</mn></math>"),
+        json!({
+            "class": "Math::Function::FontStyle::Bold",
+            "fields": {"parameter_one": number, "parameter_two": "bold"}
+        })
+    );
+    let ms = token("<math><ms mathvariant=\"italic\">x</ms></math>");
+    assert_eq!(ms["class"], "Math::Function::FontStyle::Italic");
+    assert_eq!(ms["fields"]["parameter_two"], "italic");
+    assert_eq!(ms["fields"]["parameter_one"]["class"], "Math::Function::Ms");
+    assert_eq!(
+        ms["fields"]["parameter_one"]["fields"]["parameter_one"],
+        "x"
+    );
+    // No attribute, or a spelling outside the font-style table: unchanged.
+    assert_eq!(token("<math><mtext>A</mtext></math>"), text);
+    assert_eq!(
+        token("<math><mtext mathvariant=\"BoLd\">A</mtext></math>"),
+        text
+    );
+}
