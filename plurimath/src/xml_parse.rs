@@ -1222,9 +1222,8 @@ impl Xml {
                             .unwrap_or(Value::Null),
                     ],
                 );
-                result["fields"]["options"] = self
-                    .attr(id, "separators")
-                    .map_or(json!({}), |s| json!({"separators":s}));
+                result["fields"]["options"] =
+                    json!({"separators": self.attr(id, "separators").unwrap_or(",")});
                 result
             }
             "mtd" => function("Td", vec![json!(values), Value::Null]),

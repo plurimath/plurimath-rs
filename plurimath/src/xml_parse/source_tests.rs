@@ -512,3 +512,24 @@ fn reader_applies_mathvariant_to_mn_mtext_and_ms() {
         text
     );
 }
+
+#[test]
+fn mfenced_carries_the_default_comma_separator() {
+    let options = |source: &str| {
+        parse(source, "mathml", &json!({})).unwrap()["fields"]["value"][0]["fields"]["options"]
+            .clone()
+    };
+
+    assert_eq!(
+        options("<math><mfenced><mi>x</mi><mn>1</mn></mfenced></math>"),
+        json!({"separators": ","})
+    );
+    assert_eq!(
+        options("<math><mfenced separators=\"\"><mi>x</mi><mn>1</mn></mfenced></math>"),
+        json!({"separators": ""})
+    );
+    assert_eq!(
+        options("<math><mfenced separators=\";\"><mi>x</mi><mn>1</mn></mfenced></math>"),
+        json!({"separators": ";"})
+    );
+}
