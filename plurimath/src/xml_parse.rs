@@ -892,13 +892,12 @@ impl Xml {
         let name = self.name(id);
         if matches!(name, "mi" | "mo" | "mn" | "mtext" | "ms") {
             let value = self.direct_text(id);
+            // MathML gives mathvariant to every token element: mn, mtext and
+            // ms take the FontStyle wrapper as mi and mo do.
+            let variant = self.attr(id, "mathvariant").unwrap_or("");
             return match name {
-                "mn" => Ok(font(
-                    number(&value),
-                    self.attr(id, "mathvariant").unwrap_or(""),
-                )),
-                "mtext" => math_text(&value)
-                    .map(|text| font(text, self.attr(id, "mathvariant").unwrap_or(""))),
+                "mn" => Ok(font(number(&value), variant)),
+                "mtext" => Ok(font(math_text(&value)?, variant)),
                 "ms" => {
                     let value = self.ms_text(id);
                     let mut result = function(
@@ -918,7 +917,7 @@ impl Xml {
                     if !options.is_empty() {
                         result["fields"]["options"] = json!(options);
                     }
-                    Ok(font(result, self.attr(id, "mathvariant").unwrap_or("")))
+                    Ok(font(result, variant))
                 }
                 "mi" if value.is_empty() => Ok(Value::Null),
                 _ => {
@@ -944,7 +943,7 @@ impl Xml {
                             ));
                         }
                     }
-                    Ok(font(token, self.attr(id, "mathvariant").unwrap_or("")))
+                    Ok(font(token, variant))
                 }
             };
         }
