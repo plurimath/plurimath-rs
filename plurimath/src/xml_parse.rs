@@ -971,9 +971,11 @@ impl Xml {
             // an authored mathbackground wraps it like an mstyle panel.
             let mut fields = Map::new();
             for key in ["width", "height", "depth"] {
-                if let Some(value) = self.attr(id, key).filter(|s| !s.is_empty()) {
-                    fields.insert(key.into(), json!(value));
-                }
+                let value = self
+                    .attr(id, key)
+                    .filter(|s| !s.is_empty())
+                    .map_or(Value::Null, |value| json!(value));
+                fields.insert(key.into(), value);
             }
             let content = node("Math::Function::Mspace", Value::Object(fields));
             if let Some(background) = self.attr(id, "mathbackground").filter(|s| !s.is_empty()) {
