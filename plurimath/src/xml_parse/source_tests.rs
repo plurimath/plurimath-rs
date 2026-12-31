@@ -514,6 +514,38 @@ fn reader_applies_mathvariant_to_mn_mtext_and_ms() {
 }
 
 #[test]
+fn reader_keeps_mspace_extents_and_background() {
+    let token =
+        |source: &str| parse(source, "mathml", &json!({})).unwrap()["fields"]["value"][0].clone();
+    assert_eq!(
+        token("<math><mspace width=\"50px\" height=\"20px\" depth=\"5px\"/></math>"),
+        json!({
+            "class": "Math::Function::Mspace",
+            "fields": {"width": "50px", "height": "20px", "depth": "5px"}
+        })
+    );
+    assert_eq!(
+        token("<math><mspace width=\"1em\"/></math>"),
+        json!({"class": "Math::Function::Mspace", "fields": {"width": "1em"}})
+    );
+    assert_eq!(
+        token("<math><mspace width=\"50px\" mathbackground=\"red\"/></math>"),
+        json!({
+            "class": "Math::Function::Color",
+            "fields": {
+                "parameter_one": {"class": "Math::Function::Text", "fields": {"parameter_one": "red", "lang": null}},
+                "parameter_two": {"class": "Math::Function::Mspace", "fields": {"width": "50px"}},
+                "options": {"backgroundcolor": true}
+            }
+        })
+    );
+    // A break mspace keeps the linebreak node.
+    let br = token("<math><mspace linebreak=\"newline\"/></math>");
+    assert_eq!(br["class"], "Math::Function::Linebreak");
+    assert_eq!(br["fields"]["attributes"]["linebreak"], "newline");
+}
+
+#[test]
 fn mfenced_carries_the_default_comma_separator() {
     let options = |source: &str| {
         parse(source, "mathml", &json!({})).unwrap()["fields"]["value"][0]["fields"]["options"]

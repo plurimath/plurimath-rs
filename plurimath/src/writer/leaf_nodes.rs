@@ -93,7 +93,10 @@ pub(super) fn ms_literal(m: &Model) -> Result<String, String> {
 pub(super) fn handles(m: &Model) -> bool {
     matches!(
         m.class.as_str(),
-        "Math::Function::Sup" | "Math::Function::Root" | "Math::Function::Ms"
+        "Math::Function::Sup"
+            | "Math::Function::Root"
+            | "Math::Function::Ms"
+            | "Math::Function::Mspace"
     )
 }
 pub(super) fn text_writer(
@@ -176,6 +179,18 @@ pub(super) fn text_writer(
                 super::render_text(&Model::from_value(&node)?, f, ctx)
             }
             _ => Err("unported Ms format".into()),
+        },
+        "Mspace" => match f {
+            "latex" => {
+                let width = match m.field("width") {
+                    Value::String(width) => width.clone(),
+                    Value::Null => "0em".to_string(),
+                    _ => return Err("unported Mspace width".into()),
+                };
+                Ok(format!("\\hspace{{{width}}}"))
+            }
+            "asciimath" | "unicodemath" | "html" => Ok(String::new()),
+            _ => Err("unported Mspace format".into()),
         },
         _ => Err("unported leaf class".into()),
     }
@@ -280,6 +295,20 @@ pub(super) fn xml(m: &Model, f: &str, ctx: &WriterContext) -> Result<Vec<Xml>, S
                         el("m:t", vec![text(&ms_literal(m)?)]),
                     ],
                 )])
+            }
+        }
+        "Mspace" => {
+            if f == "mathml" {
+                let mut attributes = vec![];
+                for key in ["width", "height", "depth"] {
+                    if let Some(value) = m.field(key).as_str() {
+                        attributes.push((key.to_string(), value.to_string()));
+                    }
+                }
+                Ok(vec![attrs("mspace", attributes, vec![])])
+            } else {
+                // The zero-width-space run: ECMA-376 has no bare space element.
+                Ok(vec![el("m:r", vec![el("m:t", vec![text("&#8203;")])])])
             }
         }
         _ => Err("unported leaf XML class".into()),

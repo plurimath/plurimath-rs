@@ -960,13 +960,28 @@ impl Xml {
             return Ok(Value::Null);
         }
         if name == "mspace" {
-            return Ok(match self.attr(id, "linebreak").filter(|s| !s.is_empty()) {
-                Some(linebreak) => node(
+            if let Some(linebreak) = self.attr(id, "linebreak").filter(|s| !s.is_empty()) {
+                return Ok(node(
                     "Math::Function::Linebreak",
                     json!({"parameter_one":null,"attributes":{"linebreak":linebreak}}),
-                ),
-                None => Value::Null,
-            });
+                ));
+            }
+            // A plain mspace keeps its measured extents as the
+            // Math::Function::Mspace token (width/height/depth CSS lengths);
+            // an authored mathbackground wraps it like an mstyle panel.
+            let mut fields = Map::new();
+            for key in ["width", "height", "depth"] {
+                if let Some(value) = self.attr(id, key).filter(|s| !s.is_empty()) {
+                    fields.insert(key.into(), json!(value));
+                }
+            }
+            let content = node("Math::Function::Mspace", Value::Object(fields));
+            if let Some(background) = self.attr(id, "mathbackground").filter(|s| !s.is_empty()) {
+                let mut color = function("Color", vec![text(background), content]);
+                color["fields"]["options"] = json!({"backgroundcolor": true});
+                return Ok(color);
+            }
+            return Ok(content);
         }
         if name == "mmultiscripts" {
             return self.multiscripts(id);
