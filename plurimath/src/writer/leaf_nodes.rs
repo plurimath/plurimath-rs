@@ -181,14 +181,11 @@ pub(super) fn text_writer(
             _ => Err("unported Ms format".into()),
         },
         "Mspace" => match f {
-            "latex" => {
-                let width = match m.field("width") {
-                    Value::String(width) => width.clone(),
-                    Value::Null => "0em".to_string(),
-                    _ => return Err("unported Mspace width".into()),
-                };
-                Ok(format!("\\hspace{{{width}}}"))
-            }
+            "latex" => match m.field("width") {
+                Value::String(width) => Ok(format!("\\hspace{{{width}}}")),
+                Value::Null => Ok(String::new()),
+                _ => Err("unported Mspace width".into()),
+            },
             "asciimath" | "unicodemath" | "html" => Ok(String::new()),
             _ => Err("unported Mspace format".into()),
         },
