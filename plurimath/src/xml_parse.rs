@@ -705,6 +705,16 @@ impl Xml {
         if value.is_null() {
             return value;
         }
+        // The table rows and cells and the stack rows are structural nodes
+        // of the common model (Tr, Td, row groups): a styled wrapper around
+        // one would break the table and stack shapes the model decodes, so
+        // their presentation attributes stay unread.
+        if matches!(
+            self.name(id),
+            "mtr" | "mlabeledtr" | "mtd" | "msrow" | "msgroup" | "mscarries" | "msline"
+        ) {
+            return value;
+        }
         let name = self.name(id).to_owned();
         let (color, background, hints, variant) = self.presentation_layers(id, &name);
         let mut content = value;
