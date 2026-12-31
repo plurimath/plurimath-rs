@@ -690,6 +690,220 @@ impl Xml {
     fn name(&self, id: usize) -> &str {
         &self.row(id).name.local
     }
+    // The presentation attributes a MathML element carries beyond what the
+    // Ruby gem's conversion reads (logifos#314): the colour and background
+    // attributes on any element (`mathcolor`/`mathbackground` and the
+    // legacy `color`/`background` spellings), the CSS `style` declarations
+    // MathJax honours (`color`, `background-color`, `font-size`,
+    // `visibility`, `font-weight`, `font-style`), and `mathsize` where
+    // MathJax applies it (the tokens, `mspace`, `mstyle` and `math`).
+    // Each declaration maps to the model's presentation carriers: `Color`
+    // for paint, the `FontStyle` class for a variant, and the
+    // `Math::Formula::Styled` hint carrier (MathML attribute spellings) for
+    // a size or hidden subtree, which has no dedicated class.
+    fn presentation(&self, id: usize, value: Value) -> Value {
+        if value.is_null() {
+            return value;
+        }
+        let name = self.name(id).to_owned();
+        let (color, background, hints, variant) = self.presentation_layers(id, &name);
+        let mut content = value;
+        if let Some(color) = color {
+            content = function("Color", vec![text(&color), content]);
+        }
+        if let Some(background) = background {
+            let mut wrapped = function("Color", vec![text(&background), content]);
+            wrapped["fields"]["options"] = json!({"backgroundcolor": true});
+            content = wrapped;
+        }
+        if !hints.is_empty() {
+            content = node(
+                "Math::Formula::Styled",
+                json!({"hints": Value::Object(hints), "value": [content]}),
+            );
+        }
+        if let Some(variant) = variant {
+            content = font(content, variant);
+        }
+        content
+    }
+    // The root `math` element's presentation attributes wrap its children
+    // (the root stays the `Math::Formula` the model envelope requires).
+    fn root_presentation(&self, id: usize, values: Vec<Value>) -> Vec<Value> {
+        if values.is_empty() {
+            return values;
+        }
+        let (color, background, mut hints, _) = self.presentation_layers(id, "math");
+        if let Some(color) = color {
+            hints.insert("mathcolor".into(), json!(color));
+        }
+        if let Some(background) = background {
+            hints.insert("mathbackground".into(), json!(background));
+        }
+        if hints.is_empty() {
+            return values;
+        }
+        vec![node(
+            "Math::Formula::Styled",
+            json!({"hints": Value::Object(hints), "value": values}),
+        )]
+    }
+    // The layers one element's presentation attributes contribute: the
+    // paint, the hint map and the token variant.
+    fn presentation_layers(
+        &self,
+        id: usize,
+        name: &str,
+    ) -> (
+        Option<String>,
+        Option<String>,
+        Map<String, Value>,
+        Option<&'static str>,
+    ) {
+        let style = self.style_declarations(id);
+        let get = |property: &str| -> Option<&str> {
+            style
+                .iter()
+                .find(|(name, _)| name.as_str() == property)
+                .map(|(_, value)| value.as_str())
+        };
+        // The attributes win over the style declarations; the legacy
+        // `color`/`background` attribute spellings sit beside the core ones
+        // as MathJax reads them.
+        let attr = |name: &str| self.attr(id, name).filter(|value| !value.is_empty());
+        let attr_color = attr("mathcolor").or_else(|| attr("color"));
+        let attr_background = attr("mathbackground").or_else(|| attr("background"));
+        // `mstyle`, the styled `mrow` and `mspace` already wrap the core
+        // attributes they read (Ruby gem parity); only the attributes they
+        // do not read wrap here.
+        let color_applied = matches!(name, "mstyle" | "mrow") && attr("mathcolor").is_some();
+        let color = attr_color
+            .or_else(|| get("color"))
+            .filter(|_| !color_applied)
+            .map(str::to_owned);
+        let background_applied =
+            matches!(name, "mstyle" | "mspace") && attr("mathbackground").is_some();
+        let background = attr_background
+            .or_else(|| get("background-color"))
+            .filter(|_| !background_applied)
+            .map(str::to_owned);
+        let mut hints = Map::new();
+        // `mathsize` scales a token, `mspace`, `mstyle` or `math`; MathJax
+        // leaves it unread on the other elements, and the CSS `font-size`
+        // declaration stands in where the attribute is absent.
+        if matches!(
+            name,
+            "math" | "mstyle" | "mi" | "mn" | "mo" | "mtext" | "ms" | "mspace"
+        ) {
+            if let Some(size) = attr("mathsize").or_else(|| get("font-size")) {
+                hints.insert("mathsize".into(), json!(size));
+            }
+        }
+        if get("visibility").is_some_and(|value| value.eq_ignore_ascii_case("hidden")) {
+            hints.insert("visibility".into(), json!("hidden"));
+        }
+        let variant = if matches!(name, "mi" | "mn" | "mo" | "mtext" | "ms")
+            && attr("mathvariant").is_none()
+        {
+            self.style_variant(id, name, &style)
+        } else {
+            None
+        };
+        (color, background, hints, variant)
+    }
+    // The CSS declarations of the element's `style` attribute, in source
+    // order, the first declaration of a property winning; a trailing
+    // `!important` is stripped as CSS reads it.
+    fn style_declarations(&self, id: usize) -> Vec<(String, String)> {
+        let Some(style) = self.attr(id, "style") else {
+            return Vec::new();
+        };
+        let mut declarations: Vec<(String, String)> = Vec::new();
+        for part in style.split(';') {
+            let Some((property, value)) = part.split_once(':') else {
+                continue;
+            };
+            let property = property.trim().to_ascii_lowercase();
+            let mut value = value.trim();
+            let important = value.len().saturating_sub("!important".len());
+            if value.len() >= "!important".len()
+                && value.is_char_boundary(important)
+                && value[important..].eq_ignore_ascii_case("!important")
+            {
+                value = value[..important].trim_end();
+            }
+            if property.is_empty()
+                || value.is_empty()
+                || declarations.iter().any(|(name, _)| *name == property)
+            {
+                continue;
+            }
+            declarations.push((property, value.to_owned()));
+        }
+        declarations
+    }
+    // MathJax's `getVariant` for a token whose `mathvariant` attribute is
+    // unset: the token's default variant (italic for a single-character
+    // `<mi>`, normal otherwise) transformed by the CSS `font-weight` and
+    // `font-style` declarations.
+    fn style_variant(
+        &self,
+        id: usize,
+        name: &str,
+        style: &[(String, String)],
+    ) -> Option<&'static str> {
+        let get = |property: &str| -> Option<&str> {
+            style
+                .iter()
+                .find(|(name, _)| name.as_str() == property)
+                .map(|(_, value)| value.as_str())
+        };
+        let weight = get("font-weight");
+        let slant = get("font-style");
+        if weight.is_none() && slant.is_none() {
+            return None;
+        }
+        let base = if name == "mi" && self.direct_text(id).trim().chars().count() == 1 {
+            "italic"
+        } else {
+            "normal"
+        };
+        let mut variant = base;
+        if let Some(weight) = weight {
+            let bold = weight.eq_ignore_ascii_case("bold")
+                || weight.parse::<f64>().is_ok_and(|weight| weight > 600.0);
+            variant = match (bold, variant) {
+                (true, "normal") => "bold",
+                (true, "italic") => "bold-italic",
+                (true, "fraktur") => "bold-fraktur",
+                (true, "script") => "bold-script",
+                (true, "sans-serif") => "bold-sans-serif",
+                (true, "sans-serif-italic") => "sans-serif-bold-italic",
+                (false, "bold") => "normal",
+                (false, "bold-italic") => "italic",
+                (false, "bold-fraktur") => "fraktur",
+                (false, "bold-script") => "script",
+                (false, "bold-sans-serif") => "sans-serif",
+                (false, "sans-serif-bold-italic") => "sans-serif-italic",
+                _ => variant,
+            };
+        }
+        if let Some(slant) = slant {
+            let italic = slant.eq_ignore_ascii_case("italic");
+            variant = match (italic, variant) {
+                (true, "normal") => "italic",
+                (true, "bold") => "bold-italic",
+                (true, "sans-serif") => "sans-serif-italic",
+                (true, "bold-sans-serif") => "sans-serif-bold-italic",
+                (false, "italic") => "normal",
+                (false, "bold-italic") => "bold",
+                (false, "sans-serif-italic") => "sans-serif",
+                (false, "sans-serif-bold-italic") => "bold-sans-serif",
+                _ => variant,
+            };
+        }
+        (variant != base).then_some(variant)
+    }
     // MathML <mstyle>, and the styled <mrow> plurimath#477 emits instead.
     fn mstyle(&self, id: usize, values: Vec<Value>) -> Value {
         let color = self.attr(id, "mathcolor").filter(|s| !s.is_empty());
@@ -888,7 +1102,13 @@ impl Xml {
         result["fields"]["displaystyle"] = json!(display);
         result
     }
+    // One MathML element converted to the common model, with the
+    // presentation attributes it carries wrapped around the conversion.
     fn math(&self, id: usize) -> Result<Value, Value> {
+        let value = self.math_element(id)?;
+        Ok(self.presentation(id, value))
+    }
+    fn math_element(&self, id: usize) -> Result<Value, Value> {
         let name = self.name(id);
         if matches!(name, "mi" | "mo" | "mn" | "mtext" | "ms") {
             let value = self.direct_text(id);
@@ -1936,8 +2156,11 @@ pub fn parse(input: &str, format: &str, _options: &Value) -> Result<Value, Value
         "mathml" => {
             // `Mml::V4::Math` is built from the document root whatever its
             // tag: the root is the Math container, and its mapped children
-            // are the formula's content.
+            // are the formula's content. The root element's own presentation
+            // attributes wrap those children (the root node stays the
+            // Formula the model envelope requires).
             let values = xml.math_children(0)?;
+            let values = xml.root_presentation(0, values);
             xml.math_formula(0, values)
         }
         "omml" => {
