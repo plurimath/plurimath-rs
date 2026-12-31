@@ -971,10 +971,9 @@ impl Xml {
             // an authored mathbackground wraps it like an mstyle panel.
             let mut fields = Map::new();
             for key in ["width", "height", "depth"] {
-                let value = self
-                    .attr(id, key)
-                    .filter(|s| !s.is_empty())
-                    .map_or(Value::Null, |value| json!(value));
+                // An authored attribute crosses as written, the empty string
+                // included (the Ruby gem keeps it: node_options skips nil only).
+                let value = self.attr(id, key).map_or(Value::Null, |value| json!(value));
                 fields.insert(key.into(), value);
             }
             let content = node("Math::Function::Mspace", Value::Object(fields));
