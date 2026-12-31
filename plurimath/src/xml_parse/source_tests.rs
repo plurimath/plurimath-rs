@@ -542,6 +542,14 @@ fn reader_keeps_mspace_extents_and_background() {
             }
         })
     );
+    // An authored empty extent stays the empty string, as the Ruby gem keeps it.
+    assert_eq!(
+        token("<math><mspace width=\"\"/></math>"),
+        json!({
+            "class": "Math::Function::Mspace",
+            "fields": {"width": "", "height": null, "depth": null}
+        })
+    );
     // A break mspace keeps the linebreak node.
     let br = token("<math><mspace linebreak=\"newline\"/></math>");
     assert_eq!(br["class"], "Math::Function::Linebreak");
