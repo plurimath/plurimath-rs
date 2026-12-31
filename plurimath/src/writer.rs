@@ -1325,9 +1325,53 @@ fn render_xml(m: &Model, f: &str, ctx: &WriterContext) -> Result<Vec<Xml>, Strin
     }
     Ok(nodes)
 }
+// The presentation hint carrier (logifos's wire extension): a styled
+// wrapper whose `hints` map is keyed by MathML attribute spellings and whose
+// `value` list is its content. MathML writes the hints back as an `mstyle`
+// element's attributes (`visibility` rides the CSS `style` attribute since
+// MathML has no such attribute). Other formats have no source spelling yet.
+fn styled_xml(m: &Model, f: &str, ctx: &WriterContext) -> Result<Vec<Xml>, String> {
+    if f != "mathml" {
+        return Err("unported promised writer node Math::Formula::Styled".into());
+    }
+    let hints = m
+        .field("hints")
+        .as_object()
+        .ok_or("source_render_error: Styled hints must be an object")?;
+    let mut attributes: Vec<(String, String)> = Vec::new();
+    let mut style: Vec<String> = Vec::new();
+    for (key, value) in hints {
+        let spelling = match value {
+            Value::String(s) => s.clone(),
+            Value::Bool(b) => b.to_string(),
+            Value::Number(n) => n.to_string(),
+            _ => {
+                return Err(format!(
+                    "source_render_error: Styled hint {key} is not a scalar"
+                ))
+            }
+        };
+        if key == "visibility" {
+            style.push(format!("visibility: {spelling}"));
+        } else {
+            attributes.push((key.clone(), spelling));
+        }
+    }
+    if !style.is_empty() {
+        attributes.push(("style".into(), style.join("; ")));
+    }
+    let mut content = Vec::new();
+    for value in children(m)? {
+        content.extend(render_xml(&Model::from_value(&value)?, f, ctx)?);
+    }
+    Ok(vec![attrs("mstyle", attributes, content)])
+}
 fn render_xml_inner(m: &Model, f: &str, ctx: &WriterContext) -> Result<Vec<Xml>, String> {
     if m.class == "Math::Function::Uncertainty" {
         return uncertainty_writers::xml(m, f, ctx);
+    }
+    if m.class == "Math::Formula::Styled" {
+        return styled_xml(m, f, ctx);
     }
     crate::source_values::writer_admission(m)?;
     if ["Math::Function::Intent", "Math::Function::Arg"].contains(&m.class.as_str()) {

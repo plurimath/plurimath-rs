@@ -576,3 +576,219 @@ fn mfenced_carries_the_default_comma_separator() {
         json!({"separators": ";"})
     );
 }
+
+#[test]
+fn reader_applies_mathcolor_and_mathbackground_on_any_element() {
+    let first =
+        |source: &str| parse(source, "mathml", &json!({})).unwrap()["fields"]["value"][0].clone();
+    let symbol = json!({"class": "Math::Symbols::Symbol", "fields": {"value": "x"}});
+    let color = |name: &str, content: Value| {
+        json!({
+            "class": "Math::Function::Color",
+            "fields": {
+                "parameter_one": {"class": "Math::Function::Text", "fields": {"parameter_one": name, "lang": null}},
+                "parameter_two": content
+            }
+        })
+    };
+    // The colour attribute wraps a token on any element.
+    assert_eq!(
+        first("<math><mi mathcolor=\"red\">x</mi></math>"),
+        color("red", symbol.clone())
+    );
+    // The legacy `color` spelling is read as MathJax reads it.
+    assert_eq!(
+        first("<math><mi color=\"blue\">x</mi></math>"),
+        color("blue", symbol.clone())
+    );
+    // The background attribute paints the element's own panel.
+    let background = first("<math><mi mathbackground=\"yellow\">x</mi></math>");
+    assert_eq!(background["class"], "Math::Function::Color");
+    assert_eq!(
+        background["fields"]["options"],
+        json!({"backgroundcolor": true})
+    );
+    assert_eq!(background["fields"]["parameter_two"], symbol);
+    let legacy = first("<math><mi background=\"green\">x</mi></math>");
+    assert_eq!(
+        legacy["fields"]["options"],
+        json!({"backgroundcolor": true})
+    );
+    // A fraction takes the colour over both children and its rule.
+    let fraction = first("<math><mfrac mathcolor=\"blue\"><mi>x</mi><mi>y</mi></mfrac></math>");
+    assert_eq!(fraction["class"], "Math::Function::Color");
+    assert_eq!(
+        fraction["fields"]["parameter_two"]["class"],
+        "Math::Function::Frac"
+    );
+    // An mrow keeps the mstyle conversion plurimath#477 needs.
+    let row = first("<math><mrow mathcolor=\"green\"><mi>x</mi><mi>y</mi></mrow></math>");
+    assert_eq!(row["class"], "Math::Function::Color");
+    // The `mathcolor`/`mathbackground` attributes the mstyle conversion
+    // already reads stay single wrappers.
+    let style =
+        first("<math><mstyle mathcolor=\"red\" mathbackground=\"blue\"><mi>x</mi></mstyle></math>");
+    assert_eq!(style["class"], "Math::Function::Color");
+    assert_eq!(style["fields"]["options"], json!({"backgroundcolor": true}));
+    assert_eq!(
+        style["fields"]["parameter_two"]["class"],
+        "Math::Function::Color"
+    );
+}
+
+#[test]
+fn reader_keeps_mathsize_on_mstyle_tokens_and_the_root() {
+    let first =
+        |source: &str| parse(source, "mathml", &json!({})).unwrap()["fields"]["value"][0].clone();
+    let styled = |hints: Value, content: Value| {
+        json!({
+            "class": "Math::Formula::Styled",
+            "fields": {"hints": hints, "value": [content]}
+        })
+    };
+    let symbol = json!({"class": "Math::Symbols::Symbol", "fields": {"value": "x"}});
+    let mstyle = first("<math><mstyle mathsize=\"1.44em\"><mi>x</mi></mstyle></math>");
+    assert_eq!(mstyle["class"], "Math::Formula::Styled");
+    assert_eq!(mstyle["fields"]["hints"], json!({"mathsize": "1.44em"}));
+    assert_eq!(
+        mstyle["fields"]["value"][0]["class"],
+        "Math::Formula::Mstyle"
+    );
+    let token = first("<math><mi mathsize=\"2em\">x</mi></math>");
+    assert_eq!(token, styled(json!({"mathsize": "2em"}), symbol.clone()));
+    // MathJax applies mathsize to the tokens, mspace, mstyle and math; the
+    // other containers keep the conversion unchanged.
+    let fraction = first("<math><mfrac mathsize=\"2em\"><mi>x</mi><mi>y</mi></mfrac></math>");
+    assert_eq!(fraction["class"], "Math::Function::Frac");
+    let root = parse(
+        "<math mathsize=\"2em\"><mi>x</mi></math>",
+        "mathml",
+        &json!({}),
+    )
+    .unwrap();
+    assert_eq!(root["class"], "Math::Formula");
+    assert_eq!(
+        root["fields"]["value"][0],
+        styled(json!({"mathsize": "2em"}), symbol)
+    );
+}
+
+#[test]
+fn reader_applies_style_declarations() {
+    let first =
+        |source: &str| parse(source, "mathml", &json!({})).unwrap()["fields"]["value"][0].clone();
+    // color, background-color and font-size read from the style attribute;
+    // the background shorthand is not a paint declaration MathJax applies.
+    let color = first("<math><mi style=\"color: #9933CC\">x</mi></math>");
+    assert_eq!(color["class"], "Math::Function::Color");
+    assert_eq!(
+        color["fields"]["parameter_one"]["fields"]["parameter_one"],
+        "#9933CC"
+    );
+    let background = first("<math><mi style=\"background-color: yellow\">x</mi></math>");
+    assert_eq!(
+        background["fields"]["options"],
+        json!({"backgroundcolor": true})
+    );
+    let shorthand = first("<math><msqrt style=\"background: yellow\"><mi>x</mi></msqrt></math>");
+    assert_eq!(shorthand["class"], "Math::Function::Sqrt");
+    // font-size rides the mathsize hint, with a trailing !important stripped;
+    // font-weight and font-style select the token's variant (MathJax maps a
+    // single-character mi's italic default to bold-italic).
+    let number = first("<math><mn style=\"font-size:24pt; font-weight:bold\">2</mn></math>");
+    assert_eq!(number["class"], "Math::Function::FontStyle::Bold");
+    assert_eq!(number["fields"]["parameter_two"], "bold");
+    assert_eq!(
+        number["fields"]["parameter_one"]["fields"]["hints"],
+        json!({"mathsize": "24pt"})
+    );
+    let important = first("<math><mn style=\"font-size:0.71em !important\">2</mn></math>");
+    assert_eq!(important["fields"]["hints"], json!({"mathsize": "0.71em"}));
+    let bold_italic = first("<math><mi style=\"font-weight:bold\">x</mi></math>");
+    assert_eq!(
+        bold_italic["class"],
+        "Math::Function::FontStyle::BoldItalic"
+    );
+    assert_eq!(bold_italic["fields"]["parameter_two"], "bold-italic");
+    let text = first("<math><mtext style=\"font-style:italic\">A</mtext></math>");
+    assert_eq!(text["class"], "Math::Function::FontStyle::Italic");
+    // A single-character mi is italic by default: italic leaves it alone.
+    let italic_mi = first("<math><mi style=\"font-style:italic\">x</mi></math>");
+    assert_eq!(italic_mi["class"], "Math::Symbols::Symbol");
+    // An explicit mathvariant wins over the style declarations.
+    let explicit =
+        first("<math><mi style=\"font-weight:bold\" mathvariant=\"normal\">x</mi></math>");
+    assert_eq!(explicit["class"], "Math::Function::FontStyle::Normal");
+    // The attributes win over the style declarations.
+    let attr_wins = first("<math><mi mathcolor=\"red\" style=\"color: blue\">x</mi></math>");
+    assert_eq!(
+        attr_wins["fields"]["parameter_one"]["fields"]["parameter_one"],
+        "red"
+    );
+}
+
+#[test]
+fn reader_keeps_a_hidden_subtree_as_a_visibility_hint() {
+    let root = parse(
+        "<math style=\"visibility: hidden;\"><mi>x</mi></math>",
+        "mathml",
+        &json!({}),
+    )
+    .unwrap();
+    assert_eq!(root["class"], "Math::Formula");
+    let hidden = &root["fields"]["value"][0];
+    assert_eq!(hidden["class"], "Math::Formula::Styled");
+    assert_eq!(hidden["fields"]["hints"], json!({"visibility": "hidden"}));
+    assert_eq!(
+        hidden["fields"]["value"][0]["class"],
+        "Math::Symbols::Symbol"
+    );
+    // The root's colour and background ride the same hint carrier.
+    let colored = parse(
+        "<math style=\"color:#9933CC\" mathbackground=\"yellow\"><mi>x</mi></math>",
+        "mathml",
+        &json!({}),
+    )
+    .unwrap();
+    assert_eq!(
+        colored["fields"]["value"][0]["fields"]["hints"],
+        json!({"mathcolor": "#9933CC", "mathbackground": "yellow"})
+    );
+    // A token's own hidden style wraps its conversion.
+    let token = parse(
+        "<math><mi style=\"visibility: hidden\">x</mi></math>",
+        "mathml",
+        &json!({}),
+    )
+    .unwrap();
+    assert_eq!(
+        token["fields"]["value"][0]["fields"]["hints"],
+        json!({"visibility": "hidden"})
+    );
+}
+
+#[test]
+fn writer_spells_styled_hints_back_as_an_mstyle() {
+    let model = parse(
+        "<math><mi style=\"font-size: 2em; color: red\">x</mi></math>",
+        "mathml",
+        &json!({}),
+    )
+    .unwrap();
+    let written = crate::writer::write(&model, "mathml", &json!({})).unwrap();
+    assert!(written.contains("mathsize=\"2em\""), "{written}");
+    assert!(written.contains("mathcolor=\"red\""), "{written}");
+    let hidden = parse(
+        "<math style=\"visibility: hidden\"><mi>x</mi></math>",
+        "mathml",
+        &json!({}),
+    )
+    .unwrap();
+    let written = crate::writer::write(&hidden, "mathml", &json!({})).unwrap();
+    assert!(
+        written.contains("style=\"visibility: hidden\""),
+        "{written}"
+    );
+    // The other formats have no source spelling for the carrier yet.
+    assert!(crate::writer::write(&model, "latex", &json!({})).is_err());
+}
