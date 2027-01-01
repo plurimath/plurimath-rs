@@ -35,6 +35,8 @@ pub mod symbols;
 #[cfg(feature = "facade")]
 pub mod text_parse;
 #[cfg(feature = "facade")]
+pub mod typst_parse;
+#[cfg(feature = "facade")]
 pub mod units_parse;
 #[cfg(feature = "facade")]
 pub mod writer;
@@ -108,6 +110,7 @@ fn request_inner(v: &Value) -> Value {
             "html",
             "latex",
             "unicode",
+            "typst",
             "mathml",
             "omml",
             "unitsml",
@@ -151,6 +154,16 @@ fn request_inner(v: &Value) -> Value {
             return json!({"abi_version":1,"ok":false,"error":{"code":"invalid_request","message":"input must be a string"}});
         };
         return match units_parse::parse(input, &normalized_parse_options) {
+            Ok(model) => json!({"abi_version":1,"ok":true,"model":model}),
+            Err(error) => json!({"abi_version":1,"ok":false,"error":error}),
+        };
+    }
+
+    if v["op"] == "parse" && parse_format == "typst" {
+        let Some(input) = v["input"].as_str() else {
+            return json!({"abi_version":1,"ok":false,"error":{"code":"invalid_request","message":"input must be a string"}});
+        };
+        return match typst_parse::parse(input, &normalized_parse_options) {
             Ok(model) => json!({"abi_version":1,"ok":true,"model":model}),
             Err(error) => json!({"abi_version":1,"ok":false,"error":error}),
         };

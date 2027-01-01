@@ -56,11 +56,15 @@ const PMA: FacadeFormat = FacadeFormat {
     parse: "pma",
     writer: None,
 };
+const TYPST: FacadeFormat = FacadeFormat {
+    parse: "typst",
+    writer: None,
+};
 
-const FORMATS: &[FacadeFormat] = &[ASCIIMATH, LATEX, UNICODE, MATHML, OMML, UNITSML, PMA];
+const FORMATS: &[FacadeFormat] = &[ASCIIMATH, LATEX, UNICODE, TYPST, MATHML, OMML, UNITSML, PMA];
 
 /// Formats whose same-notation writer round-trips the generated expressions.
-/// UnitsML and PMA have no same-format writer.
+/// Typst, UnitsML and PMA have no same-format writer.
 const LOSSLESS_FORMATS: &[FacadeFormat] = &[ASCIIMATH, LATEX, UNICODE, MATHML, OMML];
 
 /// The parser stack frames and recursive `serde_json::Value` drops in
@@ -578,6 +582,7 @@ envelope_proptest!(
     4,
     math_text(32)
 );
+envelope_proptest!(arbitrary_utf8_typst_never_panics, TYPST, 32, math_text(32));
 envelope_proptest!(
     arbitrary_utf8_mathml_never_panics,
     MATHML,
@@ -609,6 +614,12 @@ envelope_proptest!(
     adversarial_unicode_never_panics,
     UNICODE,
     4,
+    adversarial_input()
+);
+envelope_proptest!(
+    adversarial_typst_never_panics,
+    TYPST,
+    32,
     adversarial_input()
 );
 envelope_proptest!(
@@ -696,6 +707,7 @@ fn every_format_listed_is_covered() {
             "asciimath",
             "latex",
             "unicode",
+            "typst",
             "mathml",
             "omml",
             "unitsml",
