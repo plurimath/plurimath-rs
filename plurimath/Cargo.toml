@@ -122,9 +122,9 @@ default-features = false
 optional = true
 
 [dependencies.asciiunits]
-version = "=0.1.1"
+version = "=0.1.5"
 git = "https://github.com/unitsml/asciiunits-rs"
-rev = "1aecae8564728e7ad0d229be383443f31292ddc7"
+rev = "7a8d541547060c10e4d05dacb924fa82fd12c5e3"
 optional = true
 
 [dependencies.unitsdb-rs]
@@ -161,9 +161,9 @@ rev = "70dd15883795808d5638f614b4bf095316326018"
 optional = true
 
 [dependencies.unitsml-rs]
-version = "=0.1.0"
+version = "=0.1.5"
 git = "https://github.com/unitsml/unitsml-rs"
-rev = "9b601621a5840861faeb719c413af17e25c8cadc"
+rev = "a4ea4b3864b1e3ccff809fbee5bfffe598133f78"
 optional = true
 
 [dependencies.libm]
