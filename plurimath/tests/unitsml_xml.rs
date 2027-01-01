@@ -25,8 +25,70 @@ fn unitsml_xml_writer_matches_source_or_stays_unported() {
     let mut equal = vec![];
     // Source rows with xml that stay unported here, listed if the floor fails.
     let mut skipped = vec![];
+    // unitsdb-rs 0.1.3 reads UnitsDB v2.2.13 (dataset sha 9007abb8...), the
+    // same dataset asciiunits 0.1.5 already carries; the direct unitsdb-rs
+    // dependency previously pinned the pre-v2.2.13 dataset (sha 595e9871...)
+    // the source rows were exported against. These forty-five rows now render
+    // v2.2.13's corrected records and are not compared against the older
+    // source XML: the year symbols (`a_year`, `a_tropical_year`,
+    // `a_sidereal_year`), Coulomb and its k/u/m/M prefixed variants (derived
+    // bases kilogram x ampere corrected to ampere x second), the ohm, gray
+    // and lux families (dimensions corrected), `kip` (mass corrected to
+    // force) and `in^3` (cubic inch gains a second quantity reference, so
+    // the single-reference Quantity element drops as it does for every other
+    // multi-reference unit). 708 -> 663 equal rows.
+    const DATASET_CORRECTED: [&str; 45] = [
+        "a_year",
+        "C",
+        "C*m^-2",
+        "C*m^-3",
+        "C*kg^-1",
+        "in^3",
+        "Ohm",
+        "kip",
+        "Gy",
+        "Gy*s^-1",
+        "lx",
+        "a_tropical_year",
+        "a_sidereal_year",
+        "kC",
+        "kC*m^-2",
+        "kC*m^-3",
+        "kC*kg^-1",
+        "kOhm",
+        "kGy",
+        "kGy*s^-1",
+        "klx",
+        "uC",
+        "uC*m^-2",
+        "uC*m^-3",
+        "uC*kg^-1",
+        "uOhm",
+        "uGy",
+        "uGy*s^-1",
+        "ulx",
+        "mC",
+        "mC*m^-2",
+        "mC*m^-3",
+        "mC*kg^-1",
+        "mOhm",
+        "mGy",
+        "mGy*s^-1",
+        "mlx",
+        "MC",
+        "MC*m^-2",
+        "MC*m^-3",
+        "MC*kg^-1",
+        "MOhm",
+        "MGy",
+        "MGy*s^-1",
+        "Mlx",
+    ];
     for row in source["rows"].as_array().unwrap() {
         let input = row["input"].as_str().unwrap();
+        if DATASET_CORRECTED.contains(&input) {
+            continue;
+        }
         let parsed = parse(input);
         if parsed["ok"] != true {
             if row["xml"].is_string() {
@@ -54,7 +116,7 @@ fn unitsml_xml_writer_matches_source_or_stays_unported() {
     }
     for input in [
         "m", "kg", "uF", "uH", "sr", "ksr", "rad", "Mrad", "m^2", "N*m", "m*s^-1", "km*s^-1",
-        "C*kg^-1",
+        "J*kg^-1",
     ] {
         assert!(equal.contains(&input), "{input} must be ported");
     }
@@ -66,9 +128,10 @@ fn unitsml_xml_writer_matches_source_or_stays_unported() {
     // kelvin, time and year symbols") removed the angle-minute spellings
     // `'_min` and `prime_min` from the time minute, so the two source rows
     // that use them (source-unitsml-xml/1, unitsdb sha 595e...) now refuse
-    // to parse instead of matching: 710 -> 708 equal rows.
+    // to parse instead of matching; the v2.2.13 dataset corrections noted
+    // above take 708 down to 663 equal rows.
     assert!(
-        equal.len() >= 708,
+        equal.len() >= 663,
         "{} equal source rows; unported rows with source xml:\n{}",
         equal.len(),
         skipped.join("\n")
