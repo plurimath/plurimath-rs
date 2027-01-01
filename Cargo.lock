@@ -917,7 +917,7 @@ dependencies = [
  "rhoella-cldr",
  "serde",
  "serde_json",
- "unitsdb-rs 0.1.0",
+ "unitsdb-rs",
  "unitsml-rs",
 ]
 
@@ -1475,14 +1475,6 @@ dependencies = [
 
 [[package]]
 name = "unitsdb-rs"
-version = "0.1.0"
-source = "git+https://github.com/unitsml/unitsdb-rs?rev=d13ca19b1b95f90825f6b3fa8141de97fc55f7fd#d13ca19b1b95f90825f6b3fa8141de97fc55f7fd"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
-name = "unitsdb-rs"
 version = "0.1.3"
 source = "git+https://github.com/unitsml/unitsdb-rs?rev=eddb060ad68cf6c8e9b60661b82e9add8d3ecf0b#eddb060ad68cf6c8e9b60661b82e9add8d3ecf0b"
 dependencies = [
@@ -1501,7 +1493,7 @@ dependencies = [
  "roxmltree",
  "serde_json",
  "unitsdb-locale",
- "unitsdb-rs 0.1.3",
+ "unitsdb-rs",
 ]
 
 [[package]]
