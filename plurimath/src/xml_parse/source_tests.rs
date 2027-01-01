@@ -792,3 +792,117 @@ fn writer_spells_styled_hints_back_as_an_mstyle() {
     // The other formats have no source spelling for the carrier yet.
     assert!(crate::writer::write(&model, "latex", &json!({})).is_err());
 }
+
+#[test]
+fn mrow_mathvariant_is_kept_and_round_trips() {
+    let source = "<math xmlns=\"http://www.w3.org/1998/Math/MathML\">\
+                  <mrow mathvariant=\"script\"><mi>R</mi><mi>N</mi></mrow></math>";
+    let model = parse(source, "mathml", &json!({})).unwrap();
+    let row = &model["fields"]["value"][0];
+    assert_eq!(row["class"], "Math::Function::FontStyle::Script");
+    assert_eq!(row["fields"]["parameter_two"], "script");
+    assert_eq!(row["fields"]["parameter_one"]["class"], "Math::Formula");
+    let written = crate::writer::write(&model, "mathml", &json!({})).unwrap();
+    assert!(
+        written.contains("<mrow mathvariant=\"script\">"),
+        "{written}"
+    );
+    assert!(written.contains("<mi>R</mi>"), "{written}");
+    assert!(written.contains("<mi>N</mi>"), "{written}");
+    let reparsed = parse(&written, "mathml", &json!({})).unwrap();
+    assert_eq!(
+        reparsed["fields"]["value"], model["fields"]["value"],
+        "{written}"
+    );
+    let latex = crate::writer::write(&model, "latex", &json!({})).unwrap();
+    assert_eq!(latex.trim(), "\\mathcal{R N}");
+    let asciimath = crate::writer::write(&model, "asciimath", &json!({})).unwrap();
+    assert_eq!(asciimath.trim(), "mathcal(R N)");
+}
+
+#[test]
+fn mrow_mathvariant_other_variants_round_trip() {
+    for (variant, class, latex, asciimath) in [
+        (
+            "bold",
+            "Math::Function::FontStyle::Bold",
+            "\\mathbf{R N}",
+            "mathbf(R N)",
+        ),
+        (
+            "double-struck",
+            "Math::Function::FontStyle::DoubleStruck",
+            "\\mathbb{R N}",
+            "mathbb(R N)",
+        ),
+        (
+            "fraktur",
+            "Math::Function::FontStyle::Fraktur",
+            "\\mathfrak{R N}",
+            "mathfrak(R N)",
+        ),
+    ] {
+        let source = format!(
+            "<math xmlns=\"http://www.w3.org/1998/Math/MathML\">\
+             <mrow mathvariant=\"{variant}\"><mi>R</mi><mi>N</mi></mrow></math>"
+        );
+        let model = parse(&source, "mathml", &json!({})).unwrap();
+        let row = &model["fields"]["value"][0];
+        assert_eq!(row["class"], class, "{variant}");
+        assert_eq!(row["fields"]["parameter_two"], variant);
+        let written = crate::writer::write(&model, "mathml", &json!({})).unwrap();
+        assert!(
+            written.contains(&format!("<mrow mathvariant=\"{variant}\">")),
+            "{variant}: {written}"
+        );
+        let reparsed = parse(&written, "mathml", &json!({})).unwrap();
+        assert_eq!(
+            reparsed["fields"]["value"], model["fields"]["value"],
+            "{variant}: {written}"
+        );
+        assert_eq!(
+            crate::writer::write(&model, "latex", &json!({}))
+                .unwrap()
+                .trim(),
+            latex,
+            "{variant}"
+        );
+        assert_eq!(
+            crate::writer::write(&model, "asciimath", &json!({}))
+                .unwrap()
+                .trim(),
+            asciimath,
+            "{variant}"
+        );
+    }
+}
+
+#[test]
+fn styled_mrow_wraps_its_mathbackground_once() {
+    let model = parse(
+        "<math><mrow mathvariant=\"script\" mathbackground=\"red\">\
+         <mi>R</mi><mi>N</mi></mrow></math>",
+        "mathml",
+        &json!({}),
+    )
+    .unwrap();
+    let row = &model["fields"]["value"][0];
+    assert_eq!(row["class"], "Math::Function::FontStyle::Script");
+    let color = &row["fields"]["parameter_one"];
+    assert_eq!(color["class"], "Math::Function::Color");
+    assert_eq!(color["fields"]["options"], json!({"backgroundcolor": true}));
+    assert_eq!(color["fields"]["parameter_two"]["class"], "Math::Formula");
+    let model = parse(
+        "<math><mrow mathvariant=\"script\" mathcolor=\"green\">\
+         <mi>R</mi><mi>N</mi></mrow></math>",
+        "mathml",
+        &json!({}),
+    )
+    .unwrap();
+    let row = &model["fields"]["value"][0];
+    assert_eq!(row["class"], "Math::Function::FontStyle::Script");
+    assert_eq!(
+        row["fields"]["parameter_one"]["class"],
+        "Math::Function::Color"
+    );
+}

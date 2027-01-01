@@ -791,8 +791,9 @@ impl Xml {
             .or_else(|| get("color"))
             .filter(|_| !color_applied)
             .map(str::to_owned);
-        let background_applied =
-            matches!(name, "mstyle" | "mspace") && attr("mathbackground").is_some();
+        let background_applied = (matches!(name, "mstyle" | "mspace")
+            || (name == "mrow" && self.styled_mrow(id)))
+            && attr("mathbackground").is_some();
         let background = attr_background
             .or_else(|| get("background-color"))
             .filter(|_| !background_applied)
@@ -913,6 +914,13 @@ impl Xml {
             };
         }
         (variant != base).then_some(variant)
+    }
+    // An mrow carrying mathcolor/mathvariant is what plurimath#477 emits in
+    // place of <mstyle>; read it back the same way.
+    fn styled_mrow(&self, id: usize) -> bool {
+        ["mathcolor", "mathvariant"]
+            .iter()
+            .any(|a| self.attr(id, a).is_some_and(|v| !v.is_empty()))
     }
     // MathML <mstyle>, and the styled <mrow> plurimath#477 emits instead.
     fn mstyle(&self, id: usize, values: Vec<Value>) -> Value {
@@ -1284,12 +1292,7 @@ impl Xml {
                         "MathML uncertainty intent conversion remains incomplete",
                     ));
                 }
-                // An mrow carrying mathcolor/mathvariant is what plurimath#477
-                // emits in place of <mstyle>; read it back the same way.
-                if ["mathcolor", "mathvariant"]
-                    .iter()
-                    .any(|a| self.attr(id, a).is_some_and(|v| !v.is_empty()))
-                {
+                if self.styled_mrow(id) {
                     self.mstyle(id, values)
                 } else {
                     let result = organize_row(values);
