@@ -44,8 +44,8 @@ checksum = "940b3a0ca603d1eade50a4846a2afffd5ef57a9feac2c0e2ec2e14f9ead76000"
 
 [[package]]
 name = "asciiunits"
-version = "0.1.1"
-source = "git+https://github.com/unitsml/asciiunits-rs?rev=1aecae8564728e7ad0d229be383443f31292ddc7#1aecae8564728e7ad0d229be383443f31292ddc7"
+version = "0.1.5"
+source = "git+https://github.com/unitsml/asciiunits-rs?rev=7a8d541547060c10e4d05dacb924fa82fd12c5e3#7a8d541547060c10e4d05dacb924fa82fd12c5e3"
 dependencies = [
  "parsanol",
  "serde",
@@ -647,9 +647,23 @@ checksum = "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
 [[package]]
 name = "lutaml-rs"
 version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c53ca1ab6bd16a9789c8c3c731c195961b8c73a696219714d6f4f112d120208c"
+dependencies = [
+ "moxml 0.1.9 (registry+https://github.com/rust-lang/crates.io-index)",
+ "num-bigint",
+ "num-rational",
+ "num-traits",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "lutaml-rs"
+version = "0.1.1"
 source = "git+https://github.com/lutaml/lutaml-rs?rev=e307e81449dc52579e129c2c03aab4585591f5b1#e307e81449dc52579e129c2c03aab4585591f5b1"
 dependencies = [
- "moxml",
+ "moxml 0.1.9 (git+https://github.com/lutaml/moxml-rs?rev=64d7c8433da623aa1635e71c0d7ede3892e32f6b)",
  "num-bigint",
  "num-rational",
  "num-traits",
@@ -695,11 +709,35 @@ checksum = "68354c5c6bd36d73ff3feceb05efa59b6acb7626617f4962be322a825e61f79a"
 [[package]]
 name = "mml-rs"
 version = "0.1.1"
-source = "git+https://github.com/plurimath/mml-rs?rev=08a497e9be19a03eb0a85ba487e9da5c2fd6751e#08a497e9be19a03eb0a85ba487e9da5c2fd6751e"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7d5c21e80bd3ba412c944128d840776649f38e99f5d94ba78a56ae65631eff64"
 dependencies = [
- "lutaml-rs",
+ "lutaml-rs 0.1.1 (registry+https://github.com/rust-lang/crates.io-index)",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "mml-rs"
+version = "0.1.1"
+source = "git+https://github.com/plurimath/mml-rs?rev=08a497e9be19a03eb0a85ba487e9da5c2fd6751e#08a497e9be19a03eb0a85ba487e9da5c2fd6751e"
+dependencies = [
+ "lutaml-rs 0.1.1 (git+https://github.com/lutaml/lutaml-rs?rev=e307e81449dc52579e129c2c03aab4585591f5b1)",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "moxml"
+version = "0.1.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "66d1fdcbaa1f9d344eedba538d56a6bb76d03fa613fd8c9bf2fa16b49bd15012"
+dependencies = [
+ "js-sys",
+ "quick-xml",
+ "regex",
+ "serde_json",
+ "wasm-bindgen",
 ]
 
 [[package]]
@@ -771,7 +809,7 @@ version = "0.1.1"
 source = "git+https://github.com/plurimath/omml-rs?rev=70dd15883795808d5638f614b4bf095316326018#70dd15883795808d5638f614b4bf095316326018"
 dependencies = [
  "chrono",
- "lutaml-rs",
+ "lutaml-rs 0.1.1 (git+https://github.com/lutaml/lutaml-rs?rev=e307e81449dc52579e129c2c03aab4585591f5b1)",
  "regex",
  "serde",
  "serde_json",
@@ -862,8 +900,8 @@ dependencies = [
  "latexmath",
  "libm",
  "magnus",
- "mml-rs",
- "moxml",
+ "mml-rs 0.1.1 (git+https://github.com/plurimath/mml-rs?rev=08a497e9be19a03eb0a85ba487e9da5c2fd6751e)",
+ "moxml 0.1.9 (git+https://github.com/lutaml/moxml-rs?rev=64d7c8433da623aa1635e71c0d7ede3892e32f6b)",
  "num-bigint",
  "num-integer",
  "num-rational",
@@ -879,7 +917,7 @@ dependencies = [
  "rhoella-cldr",
  "serde",
  "serde_json",
- "unitsdb-rs 0.1.0 (git+https://github.com/unitsml/unitsdb-rs?rev=d13ca19b1b95f90825f6b3fa8141de97fc55f7fd)",
+ "unitsdb-rs 0.1.0",
  "unitsml-rs",
 ]
 
@@ -888,7 +926,7 @@ name = "plurimath-amath"
 version = "0.1.1"
 source = "git+https://github.com/plurimath/amath-rs?rev=28dc385d617f94ed0d746e23344d35101c9cceb4#28dc385d617f94ed0d746e23344d35101c9cceb4"
 dependencies = [
- "lutaml-rs",
+ "lutaml-rs 0.1.1 (git+https://github.com/lutaml/lutaml-rs?rev=e307e81449dc52579e129c2c03aab4585591f5b1)",
  "parsanol",
  "serde",
  "serde_json",
@@ -1168,6 +1206,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "roxmltree"
+version = "0.21.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4a9cd7b33b8883867a277a43930e18c9ba8a6e0c4950fddc95e4bab50609787a"
+dependencies = [
+ "memchr",
+]
+
+[[package]]
 name = "rustc-hash"
 version = "2.1.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1419,9 +1466,9 @@ dependencies = [
 ]
 
 [[package]]
-name = "unitsdb-rs"
-version = "0.1.0"
-source = "git+https://github.com/unitsml/unitsdb-rs?rev=969a131b8992930a6ff6f869291f1f0d7cb68d33#969a131b8992930a6ff6f869291f1f0d7cb68d33"
+name = "unitsdb-locale"
+version = "0.1.6"
+source = "git+https://github.com/unitsml/unitsdb-locale?rev=7af8b8cb98e0d5d0e2f7eb0f551a29996666c547#7af8b8cb98e0d5d0e2f7eb0f551a29996666c547"
 dependencies = [
  "serde_json",
 ]
@@ -1435,15 +1482,26 @@ dependencies = [
 ]
 
 [[package]]
-name = "unitsml-rs"
-version = "0.1.0"
-source = "git+https://github.com/unitsml/unitsml-rs?rev=9b601621a5840861faeb719c413af17e25c8cadc#9b601621a5840861faeb719c413af17e25c8cadc"
+name = "unitsdb-rs"
+version = "0.1.3"
+source = "git+https://github.com/unitsml/unitsdb-rs?rev=eddb060ad68cf6c8e9b60661b82e9add8d3ecf0b#eddb060ad68cf6c8e9b60661b82e9add8d3ecf0b"
 dependencies = [
+ "serde_json",
+]
+
+[[package]]
+name = "unitsml-rs"
+version = "0.1.5"
+source = "git+https://github.com/unitsml/unitsml-rs?rev=a4ea4b3864b1e3ccff809fbee5bfffe598133f78#a4ea4b3864b1e3ccff809fbee5bfffe598133f78"
+dependencies = [
+ "mml-rs 0.1.1 (registry+https://github.com/rust-lang/crates.io-index)",
  "num-bigint",
  "num-rational",
  "num-traits",
+ "roxmltree",
  "serde_json",
- "unitsdb-rs 0.1.0 (git+https://github.com/unitsml/unitsdb-rs?rev=969a131b8992930a6ff6f869291f1f0d7cb68d33)",
+ "unitsdb-locale",
+ "unitsdb-rs 0.1.3",
 ]
 
 [[package]]

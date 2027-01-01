@@ -62,8 +62,13 @@ fn unitsml_xml_writer_matches_source_or_stays_unported() {
     for input in ["km/h", "km/L", "kgf*s^2/m", "h-bar/E_h"] {
         assert!(equal.contains(&input), "{input} must be ported");
     }
+    // asciiunits 0.1.5 (unitsdb v2.2.13; unitsdb da999eb, "Correct the
+    // kelvin, time and year symbols") removed the angle-minute spellings
+    // `'_min` and `prime_min` from the time minute, so the two source rows
+    // that use them (source-unitsml-xml/1, unitsdb sha 595e...) now refuse
+    // to parse instead of matching: 710 -> 708 equal rows.
     assert!(
-        equal.len() >= 710,
+        equal.len() >= 708,
         "{} equal source rows; unported rows with source xml:\n{}",
         equal.len(),
         skipped.join("\n")
