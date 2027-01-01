@@ -28,6 +28,17 @@ provenance records the source commit, generations and payload hashes; regenerate
 with `python scripts/export_text_parse_smoke.py`, or add `--check` to verify it
 (requires PyYAML).
 
+The Typst math reader is native to this crate (`typst_parse`): `format: "typst"`
+accepts Typst math source (optionally wrapped in one `$ ... $` pair) and builds
+the same common model. It covers the core Typst math syntax — identifiers,
+numbers, Greek letters and the `sym` symbol table, math shorthands (`->`, `<=`,
+`!=`, ...), attachments and attachment chains, fractions (`a/b` and `frac`),
+roots, delimited groups `(...)`/`[...]`/`{...}`/`⟨...⟩`/`⌊...⌋`/`⌈...⌉`,
+`abs`/`norm`/`floor`/`ceil`, `lr(...)`, accents, `mat`/`vec`/`cases`/`binom`,
+named operators and `sum`/`product`/`integral`, text strings, spacing words and
+font styles. `#` embedded code expressions and Typst math functions outside the
+converted set refuse with `unported_capability`.
+
 TODO: defer direct `mml-rs`/`omml-rs` dependencies until `lutaml-rs#9/#10` land.
 The current XML routes continue to use Moxml.
 
