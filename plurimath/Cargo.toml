@@ -69,8 +69,11 @@ xml-stages = ["facade", "dep:mml", "dep:omml"]
 # PyO3 bindings for the CPython extension tier.
 python = ["dep:pyo3"]
 python-extension = ["python", "pyo3/extension-module"]
-# Magnus bindings for the MRI extension tier.
-ruby = ["dep:magnus"]
+# Magnus bindings for the MRI extension tier. rb-sys is also enabled
+# directly so the compiled stable-API fallback is available on Ruby
+# versions that rb-sys has no Rust stable-API implementation for yet
+# (Ruby 4.1); magnus declares rb-sys with default-features = false.
+ruby = ["dep:magnus", "dep:rb-sys"]
 
 [dependencies]
 serde = "1.0"
@@ -79,6 +82,11 @@ serde_json = { version = "1.0", features = ["arbitrary_precision", "preserve_ord
 [dependencies.magnus]
 version = "0.9.5"
 optional = true
+
+[dependencies.rb-sys]
+version = "0.9"
+optional = true
+features = ["stable-api-compiled-fallback"]
 
 [dependencies.pyo3]
 version = "0.29"

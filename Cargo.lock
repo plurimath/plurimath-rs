@@ -912,6 +912,7 @@ dependencies = [
  "plurimath-umath",
  "proptest",
  "pyo3",
+ "rb-sys",
  "regex",
  "rhoella",
  "rhoella-cldr",
