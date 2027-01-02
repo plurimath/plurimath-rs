@@ -130,7 +130,7 @@ jobs:
       - uses: ruby/setup-ruby@v1
         if: matrix.host == 'ruby'
         with:
-          ruby-version: '3.4'
+          ruby-version: '4.1'
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         if: matrix.host == 'python'
         with:
